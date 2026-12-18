@@ -1,0 +1,8 @@
+1.  Không biết EMBEDDING_MODEL không tốt hay sao?
+    mà tôi chỉ hỏi các câu hỏi tương tư (giống nghĩa) mà truy xuất không đúng chunk đó.
+
+
+11/12/2026
+    - Hiện tại đang so sánh 2 cách embedding trong 1 chunk: 
+        1. embed cả chunk
+        2. chỉ embed câu hỏi 

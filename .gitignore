@@ -10,6 +10,7 @@ next-env.d.ts
 
 # Secrets (commit only the template)
 .env
+.env.local
 .env.*
 !.env.example
 
@@ -37,3 +38,7 @@ supabase/.temp/
 !/tests/browser/auth-typography.spec.ts
 
 /secret
+
+# rag chatbot
+__pycache__/
+
