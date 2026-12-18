@@ -1,8 +1,34 @@
 import type { NextConfig } from "next";
+import { existsSync, readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
+
+// Reuse the Python development key on the server only.
+if (
+  process.env.NODE_ENV === "development" &&
+  !process.env.GEMINI_API_KEY &&
+  existsSync("rag_chatbot/.env")
+) {
+  const key = parseEnv(
+    readFileSync("rag_chatbot/.env", "utf8"),
+  ).GEMINI_API_KEY_1;
+  if (key) process.env.GEMINI_API_KEY = key;
+}
 
 const nextConfig: NextConfig = {
+  // Avoid exhausting Linux inotify watches on developer machines.
+  ...(process.platform === "linux" && process.env.NODE_ENV === "development"
+    ? { watchOptions: { pollIntervalMs: 1200 } }
+    : {}),
+  serverExternalPackages: ["@huggingface/transformers", "onnxruntime-node"],
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   outputFileTracingIncludes: {
+    // Transformers.js resolves the native runtime dynamically on the server.
+    "/api/v1/qa/chat": [
+      "./node_modules/onnxruntime-node/package.json",
+      "./node_modules/onnxruntime-node/dist/**/*",
+      "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/*",
+      "./node_modules/onnxruntime-common/dist/cjs/**/*",
+    ],
     "/api/v1/documents/[id]/download": ["./assets/**/*"],
   },
   poweredByHeader: false,

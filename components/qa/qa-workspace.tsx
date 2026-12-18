@@ -155,6 +155,7 @@ export function QaWorkspace({ president = false }: { president?: boolean }) {
         </section>
         <section
           className={`panel ${styles.private}`}
+          id="exchange"
           aria-label={president ? "Câu hỏi từ sinh viên" : "Hỏi Hội sinh viên Trường"}
         >
           <div className={styles.heading}>

@@ -1,4 +1,5 @@
 "use client";
+import { RagChatbot } from "@/components/qa/rag-chatbot";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useState } from "react";
@@ -313,6 +314,10 @@ export function PortalShell({
             </div>
           </section>
         </main>
+        {process.env.NEXT_PUBLIC_RAG_ENABLED === "true" &&
+          portal === "student" && profile.data?.role === "STUDENT" && profile.data.is_active && (
+            <RagChatbot key={profile.data.id} userId={profile.data.id} />
+          )}
       </NotificationProvider>
     </DocumentsAccessProvider>
   );

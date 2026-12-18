@@ -4,23 +4,22 @@
 
 ## Chạy lại
 
-Mở [pipeline.ipynb](../pipeline.ipynb), chọn kernel `conda_nii_ragagentic` rồi chạy từ đầu. Bản này dùng E5 kết hợp BM25. Đổi `query` ở bước 3 và chạy lại bước 3–4. Khi chưa khớp chính xác, FAQ đầu tiên chỉ là gợi ý. Đặt `selected` bằng số FAQ khác trong danh sách để đọc nguồn đó. Có thể bật bản nháp Qwen bằng `model=LOCAL_MODEL`. Khởi động lại kernel sau khi sửa module Python.
+Mở [pipeline.ipynb](../pipeline.ipynb), chọn kernel `conda_nii_ragagentic` rồi chạy từ đầu. Bản này dùng E5 kết hợp BM25. Đổi `query` ở bước 3 và chạy lại bước 3–4. Khi chưa khớp chính xác, FAQ đầu tiên chỉ là gợi ý. Đặt `selected` bằng số FAQ khác trong danh sách để đọc nguồn đó. Có thể bật Gemini bằng `model=GEMINI_MODEL`. Khởi động lại kernel sau khi sửa module Python.
 
 Từ thư mục gốc dự án, trong môi trường đã có trên máy này:
 
 ```bash
 conda activate conda_nii_ragagentic
-cd nii_notes/rag_chatbot/learning
-python -m unittest -v test_retrieval
-python benchmark.py --latency 147
-OMP_NUM_THREADS=4 python benchmark.py --models e5 --latency 147 --output results.json
-python challenge.py
-OMP_NUM_THREADS=4 python challenge.py e5
-python benchmark.py --models nomic-raw nomic bge-m3
+python -m unittest -v rag_chatbot.pipeline_test.test_retrieval
+python -m rag_chatbot.benchmark --latency 147
+OMP_NUM_THREADS=4 python -m rag_chatbot.benchmark --models e5 --latency 147 --output results.json
+python -m rag_chatbot.challenge
+OMP_NUM_THREADS=4 python -m rag_chatbot.challenge e5
+python -m rag_chatbot.benchmark --models nomic-raw nomic bge-m3
 ```
 
 - Bản BM25 dùng Python 3.11, numpy 2.4.6 và rank-bm25 0.2.2 trong môi trường đã thử. E5 dùng sentence-transformers 5.5.1 và bản `intfloat/multilingual-e5-small` trong cache Hugging Face, chạy CPU, không tự tải. Ollama dùng thư viện Python 0.6.5, máy chủ local cổng 11434, model `nomic-embed-text` và `bge-m3`.
-- [faq_data.py](../faq_data.py) mặc định đọc `../raw_data/FAQ_no_count.md`. Để thử snapshot mới do script export sinh ra, dùng `Index(load_faqs(folder.parent / "shared-faqs.md"), focused=True)` trong notebook. Không gộp thêm bản sao FAQ. Bộ nhãn cũ chỉ dùng với snapshot 49 câu. Khi cập nhật dữ liệu, đối soát theo UUID trước khi chấm.
+- [faq_data.py](../faq_data.py) mặc định đọc `rag_chatbot/raw_data/FAQ_no_count.md`. Để thử snapshot mới do script export sinh ra, dùng `Index(load_faqs(root / "rag_chatbot/shared-faqs.md"), focused=True)` trong notebook. Không gộp thêm bản sao FAQ. Bộ nhãn cũ chỉ dùng với snapshot 49 câu. Khi cập nhật dữ liệu, đối soát theo UUID trước khi chấm.
 - [benchmark.py](../benchmark.py) xuất JSON chứa câu truy vấn, nhãn, top 3 và hạng đúng khi dùng `--output`. Chỉ dùng dữ liệu mô phỏng ở đây. `nii_notes/` bị Git bỏ qua. Nếu đưa lên repo, tách mã ra thư mục riêng và giữ snapshot, kết quả, .env ngoài Git.
 
 ## Chẩn đoán và sửa
@@ -81,10 +80,10 @@ Ví dụ trả lời câu cuối dựa trên FAQ 10: “FAQ hiện chỉ hướn
 
 500 người × 3 câu = tối đa 1.500 truy vấn/ngày, 45.000 trong 30 ngày. Trung bình nếu chia đều chỉ khoảng 0,017 truy vấn/giây. Giờ mở đăng ký có thể dồn tải. Thử 5, 10 rồi 20 yêu cầu đồng thời trên staging, đo p50/p95 toàn tuyến, tỉ lệ timeout, phản hồi 429 và chi phí mỗi câu. Máy chạy model, số token và thời gian khởi động cần dự toán riêng.
 
-1. Thêm `POST /api/v1/qa/chat` theo mẫu [route Hỏi đáp](../../../../app/api/v1/qa/route.ts). Dùng `requireUser(["STUDENT", "SCHOOL_PRESIDENT"])` nếu giữ quyền đọc FAQ hiện tại. Xác thực dữ liệu đầu vào, giới hạn độ dài, lấy ID từ phiên. Trả `Cache-Control: private, no-store`. Không đưa dữ liệu FAQ lên đường dẫn public.
+1. Thêm `POST /api/v1/qa/chat` theo mẫu [route Hỏi đáp](../../../app/api/v1/qa/route.ts). Dùng `requireUser(["STUDENT", "SCHOOL_PRESIDENT"])` nếu giữ quyền đọc FAQ hiện tại. Xác thực dữ liệu đầu vào, giới hạn độ dài, lấy ID từ phiên. Trả `Cache-Control: private, no-store`. Không đưa dữ liệu FAQ lên đường dẫn public.
 2. Tính lượt cho một câu hỏi hợp lệ trước khi gọi model. Xem một nguồn từ danh sách không tốn thêm lượt. Trả 429 khi hết lượt, 503 nếu không kiểm tra được hạn mức. Không tự gửi lại khi timeout nếu chưa có cơ chế chống tính trùng. Với sản phẩm thực, dùng request ID duy nhất theo người dùng để xử lý thử lại, ghi nhận và hoàn lượt lỗi máy chủ trong giao dịch. Kiểm thử nhiều tab đồng thời và lúc sang ngày mới.
 3. Lấy nội dung từ `public.qa_faqs` theo quyền người dùng. Không nhúng `public.qa_questions`, hồ sơ hoặc toàn bộ kết quả RPC `qa_page` vì có dữ liệu riêng. Nếu dùng Python, chạy dịch vụ nội bộ chỉ nhận request từ backend, nạp index một lần và cập nhật theo thay đổi dữ liệu. Nếu chỉ có Next.js, chuyển cách tính BM25 sang TypeScript và chạy đối chiếu top 3 trước khi thay thế. Đọc lại nguồn theo ID và version bằng phiên người dùng trước khi trả về để tránh hiển thị mục đã xóa hoặc sửa.
-4. Chỉ ghi log thời gian, cấu hình, ID nguồn và phản hồi hữu ích/không hữu ích khi cần. Giữ khóa server trong backend. [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) và [phân quyền FAQ hiện tại](../../../../supabase/migrations/202610010021_questions_and_answers.sql) là cơ sở kiểm tra truy cập.
+4. Chỉ ghi log thời gian, cấu hình, ID nguồn và phản hồi hữu ích/không hữu ích khi cần. Giữ khóa server trong backend. [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) và [phân quyền FAQ hiện tại](../../../supabase/migrations/202610010021_questions_and_answers.sql) là cơ sở kiểm tra truy cập.
 
 Ví dụ SQL **để kiểm thử trên staging**, chưa chạy và chưa tạo migration. RPC chỉ cho backend có `service_role`, nhận ID do `requireUser` xác thực. Ví dụ tính lượt ngay khi nhận yêu cầu, chưa chống retry hoặc hoàn lượt. Dùng [UPSERT nguyên tử của Postgres](https://www.postgresql.org/docs/current/sql-insert.html) để hai tab không thể cùng lấy lượt thứ ba.
 
@@ -116,7 +115,7 @@ grant execute on function public.rag_take_turn(uuid) to service_role;
 commit;
 ```
 
-Chỉ dùng [admin client phía server](../../../../lib/supabase/admin.ts) cho RPC hạn mức. Đặt lịch dọn các ngày cũ theo thời gian lưu cần thiết. Test staging bằng 10 yêu cầu đồng thời cùng ID chưa dùng lượt, kỳ vọng đúng 3 lượt thành công, 7 phản hồi 429. Kiểm tra thêm tài khoản khác không bị ảnh hưởng, khách chưa đăng nhập bị từ chối và ngày mới ở Việt Nam có lại 3 lượt.
+Chỉ dùng [admin client phía server](../../../lib/supabase/admin.ts) cho RPC hạn mức. Đặt lịch dọn các ngày cũ theo thời gian lưu cần thiết. Test staging bằng 10 yêu cầu đồng thời cùng ID chưa dùng lượt, kỳ vọng đúng 3 lượt thành công, 7 phản hồi 429. Kiểm tra thêm tài khoản khác không bị ảnh hưởng, khách chưa đăng nhập bị từ chối và ngày mới ở Việt Nam có lại 3 lượt.
 
 ### Giai đoạn 2 — tối đa 5 công văn, mỗi file 10 trang
 

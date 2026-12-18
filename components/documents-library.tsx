@@ -1,4 +1,5 @@
 "use client";
+import { RagChatbot } from "@/components/qa/rag-chatbot";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -190,6 +191,9 @@ export function DocumentsLibrary() {
   const additionalDocuments = documents.data ?? [];
   return (
     <main className="documents-page">
+      {process.env.NEXT_PUBLIC_RAG_ENABLED === "true" && student && profile.data?.is_active && (
+        <RagChatbot key={profile.data.id} userId={profile.data.id} />
+      )}
       <header>
         <Brand />
         <Link href={student ? "/dashboard" : "/"}>

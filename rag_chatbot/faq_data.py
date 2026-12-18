@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-SNAPSHOT = Path(__file__).resolve().parents[1] / "raw_data/FAQ_no_count.md"
+SNAPSHOT = Path(__file__).resolve().parent / "raw_data/FAQ_no_count.md"
 HEADER = re.compile(
     r"<!--\s*faq_id:\s*([^;]+);\s*position:\s*(\d+);\s*version:\s*(\d+);"
     r"\s*updated_at:\s*(\S+)\s*-->"

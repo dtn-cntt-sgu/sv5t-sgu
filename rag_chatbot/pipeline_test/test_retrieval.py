@@ -3,7 +3,7 @@ import unittest
 from dataclasses import replace
 from unittest.mock import patch
 
-from rag_chatbot.generation import answer, numbers
+from rag_chatbot.generation import GEMINI_MODEL, answer, numbers, validate
 from pathlib import Path
 
 import numpy as np
@@ -75,10 +75,22 @@ class FAQTests(unittest.TestCase):
         self.assertEqual(numbers("01 câu, 3,2 điểm"), numbers("1 câu, 3.2 điểm"))
         self.assertNotEqual(numbers("90"), numbers("90%"))
         hits = self.index.search(PROBES[1])
-        with patch("generation.draft", side_effect=RuntimeError("Ollama offline")):
-            result = answer(PROBES[1], hits, model="qwen2.5:0.5b")
-        self.assertIn(hits[0][0].answer, result)
+        with patch("rag_chatbot.generation.draft", side_effect=RuntimeError("Gemini offline")):
+            result = answer(PROBES[1], hits, model=GEMINI_MODEL)
+        self.assertIn(hits[0][0].question, result)
         self.assertIn("Bỏ qua bản nháp", result)
+
+    def test_gemini_grounding(self):
+        faq = self.faqs[37]
+        data = {"status": "answered", "answer": faq.answer, "sourceIds": [faq.id]}
+        self.assertEqual(validate(data, [faq]), (faq.answer, [faq]))
+        self.assertIsNone(validate({"status": "insufficient"}, [faq]))
+        for bad in ({"sourceIds": ["other"]}, {"sourceIds": []}, {"answer": "99 mục"}):
+            with self.assertRaises(ValueError):
+                validate({**data, **bad}, [faq])
+        with patch("rag_chatbot.generation.draft") as call:
+            answer(faq.question, [(faq, 1)], model=GEMINI_MODEL)
+            call.assert_not_called()
 
     def test_fusion(self):
         dense = np.array([[.5, .4, .1]])
