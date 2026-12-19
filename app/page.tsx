@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { LandingNav } from "@/components/landing-nav";
 import { PdfPreview } from "@/components/pdf-preview";
+import { RagChatbot } from "@/components/qa/rag-chatbot";
 import styles from "./landing.module.css";
 
 const documentUrl = "/api/v1/documents/criteria/download";
@@ -145,6 +146,9 @@ export default function HomePage() {
           </p>
         </section>
       </main>
+      {process.env.NEXT_PUBLIC_RAG_ENABLED === "true" && (
+        <RagChatbot userId={null} />
+      )}
     </div>
   );
 }

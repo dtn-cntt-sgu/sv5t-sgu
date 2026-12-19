@@ -1,8 +1,10 @@
 "use client";
 
-import { ArrowUp, ChevronRight, X } from "lucide-react";
+import { ArrowRight, ArrowUp, ChevronRight, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError, mutation } from "@/lib/client/api";
+import type { Profile } from "@/lib/domain/models";
 import type { ChatReply } from "@/lib/rag/types";
 import { readHistory, saveTurn, type Turn } from "./nii-history";
 import styles from "./nii.module.css";
@@ -74,8 +76,10 @@ function Reply({ reply }: { reply: Turn["reply"] }) {
   );
 }
 
-export function RagChatbot({ userId }: { userId: string }) {
-  const historyKey = `sv5t:nii:v1:${userId}`;
+export function RagChatbot({ userId }: { userId: string | null }) {
+  const [landingStudent, setLandingStudent] = useState<string | null>();
+  const studentId = userId ?? landingStudent;
+  const historyKey = studentId ? `sv5t:nii:v1:${studentId}` : null;
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -95,9 +99,27 @@ export function RagChatbot({ userId }: { userId: string }) {
       ? greeting(balance.remaining)
       : null;
 
+  // Keep the landing page static. Resolve the session only if nii is opened.
+  useEffect(() => {
+    if (!open || userId) return;
+    const controller = new AbortController();
+    async function checkSession() {
+      const profile = await api<Profile>("/users/me", {
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+      }).catch(() => null);
+      if (controller.signal.aborted) return;
+      const id =
+        profile?.role === "STUDENT" && profile.is_active ? profile.id : null;
+      if (id) setTurns(readHistory(`sv5t:nii:v1:${id}`));
+      setLandingStudent(id);
+    }
+    void checkSession();
+    return () => controller.abort();
+  }, [open, userId]);
+
   // Only read the balance when opened. The server owns the daily quota.
   useEffect(() => {
-    if (!open || busy) return;
+    if (!open || busy || !historyKey) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     async function refresh() {
@@ -121,7 +143,7 @@ export function RagChatbot({ userId }: { userId: string }) {
     void refresh();
     function syncHistory(event: StorageEvent) {
       if (event.key !== historyKey && event.key !== null) return;
-      setTurns(readHistory(historyKey));
+      if (historyKey) setTurns(readHistory(historyKey));
       void refresh();
     }
     window.addEventListener("storage", syncHistory);
@@ -143,18 +165,28 @@ export function RagChatbot({ userId }: { userId: string }) {
   }, [turns, pending, open, exhausted, error]);
 
   function show() {
-    setTurns(readHistory(historyKey, turns));
+    if (userId && historyKey) {
+      setTurns(readHistory(historyKey, turns));
+    } else {
+      setLandingStudent(undefined);
+      setQuestion("");
+      setError("");
+      requestId.current = null;
+    }
     setBalance(undefined);
     setOpen(true);
   }
   function close() {
     setOpen(false);
-    launcher.current?.focus({ preventScroll: true });
+    // On mobile the launcher is hidden until the dialog has closed.
+    requestAnimationFrame(() =>
+      launcher.current?.focus({ preventScroll: true }),
+    );
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
     const text = question.trim();
-    if (busy || checking || exhausted || text.length < 3) return;
+    if (!historyKey || busy || checking || exhausted || text.length < 3) return;
     setError("");
     setPending(text);
     setQuestion("");
@@ -212,6 +244,7 @@ export function RagChatbot({ userId }: { userId: string }) {
           role="dialog"
           aria-label="Trò chuyện với nii"
           className={styles.panel}
+          data-guest={!studentId}
         >
           <header className={styles.header}>
             <div className={styles.face}>
@@ -230,106 +263,131 @@ export function RagChatbot({ userId }: { userId: string }) {
               <X size={20} />
             </button>
           </header>
-          <div
-            className={styles.log}
-            ref={log}
-            role="log"
-            aria-label="Tin nhắn"
-            aria-live="polite"
-            aria-relevant="additions"
-          >
-            {welcome && <div className={styles.bubble}>{welcome}</div>}
-            {welcome && (
-              <div className={styles.prompts}>
-                {prompts.map((prompt) => (
-                  <button
-                    type="button"
-                    key={prompt}
-                    onClick={() => {
-                      requestId.current = null;
-                      setQuestion(prompt);
-                      setError("");
-                      input.current?.focus();
-                    }}
-                  >
-                    {prompt}
-                    <ChevronRight size={15} />
-                  </button>
-                ))}
-              </div>
-            )}
-            {turns.map((turn) => (
-              <div className={styles.turn} key={turn.id}>
-                <div className={styles.mine}>{turn.question}</div>
-                <Reply reply={turn.reply} />
-              </div>
-            ))}
-            {pending && (
-              <>
-                <div className={styles.mine}>{pending}</div>
-                <div className={styles.bubble}>Tớ đang tìm nè…</div>
-              </>
-            )}
-            {error && !exhausted && (
-              <div className={styles.bubble} role="alert">
-                {error}
-              </div>
-            )}
-            {exhausted && <div className={styles.bubble}>{tired}</div>}
-          </div>
-          <form onSubmit={submit} className={styles.composer}>
-            <div className={styles.meta}>
-              <span>
-                {balance
-                  ? "Còn " + balance.remaining + "/3 lượt hôm nay"
-                  : checking
-                    ? "Đang kiểm tra lượt hỏi…"
-                    : "3 lượt mỗi ngày"}
-              </span>
+          {!studentId ? (
+            <div className={styles.guest}>
+              {studentId === undefined ? (
+                <div className={styles.bubble} role="status">
+                  Tớ đang kiểm tra đăng nhập…
+                </div>
+              ) : (
+                <>
+                  <div className={styles.bubble}>
+                    Chào cậu, tớ là nii! Đăng nhập bằng tài khoản sinh viên để
+                    hỏi tớ về Sinh viên 5 Tốt nha!
+                  </div>
+                  <Link href="/login" className={styles.login}>
+                    Đăng nhập <ArrowRight size={18} aria-hidden />
+                  </Link>
+                </>
+              )}
             </div>
-            <div className={styles.entry}>
-              <textarea
-                aria-label="Tin nhắn cho nii"
-                ref={input}
-                rows={1}
-                required
-                minLength={3}
-                maxLength={500}
-                disabled={busy || checking || exhausted}
-                value={question}
-                placeholder={
-                  exhausted ? "Hẹn cậu ngày mai nha!" : "Nhắn cho nii…"
-                }
-                onChange={(e) => {
-                  setQuestion(e.target.value);
-                  requestId.current = null;
-                  setError("");
-                }}
-                onKeyDown={(e) => {
-                  if (
-                    e.key === "Enter" &&
-                    !e.shiftKey &&
-                    !e.nativeEvent.isComposing
-                  ) {
-                    e.preventDefault();
-                    e.currentTarget.form?.requestSubmit();
-                  }
-                }}
-              />
-              <button
-                type="submit"
-                aria-label="Gửi câu hỏi"
-                disabled={
-                  busy || checking || exhausted || question.trim().length < 3
-                }
+          ) : (
+            <>
+              <div
+                className={styles.log}
+                ref={log}
+                role="log"
+                aria-label="Tin nhắn"
+                aria-live="polite"
+                aria-relevant="additions"
               >
-                <ArrowUp size={20} strokeWidth={2.5} />
-              </button>
-            </div>
-            <small>
-              nii có thể dùng Gemini. Cậu đừng gửi thông tin cá nhân nhé.
-            </small>
-          </form>
+                {welcome && <div className={styles.bubble}>{welcome}</div>}
+                {welcome && (
+                  <div className={styles.prompts}>
+                    {prompts.map((prompt) => (
+                      <button
+                        type="button"
+                        key={prompt}
+                        onClick={() => {
+                          requestId.current = null;
+                          setQuestion(prompt);
+                          setError("");
+                          input.current?.focus();
+                        }}
+                      >
+                        {prompt}
+                        <ChevronRight size={15} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {turns.map((turn) => (
+                  <div className={styles.turn} key={turn.id}>
+                    <div className={styles.mine}>{turn.question}</div>
+                    <Reply reply={turn.reply} />
+                  </div>
+                ))}
+                {pending && (
+                  <>
+                    <div className={styles.mine}>{pending}</div>
+                    <div className={styles.bubble}>Tớ đang tìm nè…</div>
+                  </>
+                )}
+                {error && !exhausted && (
+                  <div className={styles.bubble} role="alert">
+                    {error}
+                  </div>
+                )}
+                {exhausted && <div className={styles.bubble}>{tired}</div>}
+              </div>
+              <form onSubmit={submit} className={styles.composer}>
+                <div className={styles.meta}>
+                  <span>
+                    {balance
+                      ? "Còn " + balance.remaining + "/3 lượt hôm nay"
+                      : checking
+                        ? "Đang kiểm tra lượt hỏi…"
+                        : "3 lượt mỗi ngày"}
+                  </span>
+                </div>
+                <div className={styles.entry}>
+                  <textarea
+                    aria-label="Tin nhắn cho nii"
+                    ref={input}
+                    rows={1}
+                    required
+                    minLength={3}
+                    maxLength={500}
+                    disabled={busy || checking || exhausted}
+                    value={question}
+                    placeholder={
+                      exhausted ? "Hẹn cậu ngày mai nha!" : "Nhắn cho nii…"
+                    }
+                    onChange={(e) => {
+                      setQuestion(e.target.value);
+                      requestId.current = null;
+                      setError("");
+                    }}
+                    onKeyDown={(e) => {
+                      if (
+                        e.key === "Enter" &&
+                        !e.shiftKey &&
+                        !e.nativeEvent.isComposing
+                      ) {
+                        e.preventDefault();
+                        e.currentTarget.form?.requestSubmit();
+                      }
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Gửi câu hỏi"
+                    disabled={
+                      busy ||
+                      checking ||
+                      exhausted ||
+                      question.trim().length < 3
+                    }
+                  >
+                    <ArrowUp size={20} strokeWidth={2.5} />
+                  </button>
+                </div>
+                <small>
+                  nii có thể dùng Gemini. Cậu đừng gửi thông tin cá nhân nhé.
+                </small>
+              </form>
+            </>
+          )}
         </section>
       )}
       <button

@@ -220,6 +220,32 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.panel[data-guest="true"] {
+  height: auto;
+  max-height: calc(100dvh - var(--gutter) * 2 - 76px);
+}
+.guest {
+  display: grid;
+  gap: 18px;
+  padding: 20px 18px;
+  overflow-y: auto;
+  text-wrap: pretty;
+}
+.guest .login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  border-radius: 14px;
+  color: white;
+  background: var(--blue);
+  text-decoration: none;
+  font-weight: 650;
+}
+.guest .login:hover {
+  background: #263ebf;
+}
 .bubble a {
   display: inline-block;
   margin-top: 10px;
@@ -303,6 +329,11 @@
   color: #60708f;
 }
 @media (max-width: 540px), (max-height: 620px) {
+  .panel[data-guest="true"] {
+    max-height: calc(
+      100dvh - max(var(--gutter), env(safe-area-inset-bottom)) - 16px
+    );
+  }
   .launcher[aria-expanded="false"] {
     width: 60px;
     height: 60px;
