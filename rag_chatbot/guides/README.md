@@ -37,7 +37,7 @@ NEXT_PUBLIC_RAG_ENABLED=true npm run check
 
 ### Kiểm tra nii trên máy và Vercel Preview
 
-Bản Preview ngày 18/12/2026 và website local hiện dùng chung Supabase `sv5t-sgu`. Lượt hỏi của cùng một tài khoản và tổng lượt gọi Gemini được tính chung. SQL `202612180025_rag_faq.sql` đã chạy trực tiếp trên dự án này. Không chạy lại tệp đó. Kiểm tra lịch sử migration trước khi dùng `supabase db push`.
+Bản Preview ngày 18/12/2026 và website local hiện dùng chung Supabase `sv5t-sgu`. Lượt hỏi của cùng một tài khoản và tổng lượt gọi Gemini được tính chung. Hai tệp SQL `202612180025_rag_faq.sql` và `202612190026_rag_round_robin.sql` đã chạy trực tiếp trên dự án này. Không chạy lại các tệp đó. Kiểm tra lịch sử migration trước khi dùng `supabase db push`.
 
 Ở gốc dự án, đặt các biến sau trong `.env.development.local`, giữ các khóa Supabase trong `.env.local` và chạy `npm run dev`.
 
@@ -47,7 +47,7 @@ RAG_E5_ENABLED=true
 RAG_GEMINI_DAILY_LIMIT=20
 ```
 
-Khi chạy dev, nếu chưa đặt `GEMINI_API_KEY`, Next.js lấy `GEMINI_API_KEY_1` trong `rag_chatbot/.env` ở phía máy chủ. Trên Linux, Turbopack kiểm tra thay đổi tệp mỗi 1,2 giây để tránh lỗi `OS file watch limit reached`. Sau khi đổi cấu hình, nếu tiến trình đã dừng thì chạy lại `npm run dev`.
+Khi chạy dev, Next.js đọc thêm `GEMINI_API_KEY_1` và `GEMINI_API_KEY_2` từ `rag_chatbot/.env` ở phía máy chủ nếu chưa cấu hình ở gốc dự án. `GEMINI_API_KEY` được ưu tiên hơn `GEMINI_API_KEY_1`. Nếu chỉ có một khóa hoặc hai khóa trùng nhau, nii dùng một khóa. Trên Linux, Turbopack kiểm tra thay đổi tệp mỗi 1,2 giây để tránh lỗi `OS file watch limit reached`. Sau khi đổi cấu hình, nếu tiến trình đã dừng thì chạy lại `npm run dev`.
 
 Đăng nhập bằng tài khoản sinh viên đang hoạt động, bấm biểu tượng nii ở góc dưới bên phải. Mở khung chat chỉ đọc số lượt còn lại. Sau câu thứ ba, nii báo hết lượt và khóa ô nhập đến 0 giờ theo giờ Việt Nam. Khi đạt trần 20 lần gọi Gemini mỗi ngày trên toàn ứng dụng, nii vẫn có thể trả FAQ hoặc gợi ý nguồn. Các biến trên Preview hiện chỉ áp dụng cho lần triển khai này, cần cấp lại khi triển khai mới.
 
@@ -57,7 +57,7 @@ nii giữ 3 cặp hỏi–đáp gần nhất và các nguồn FAQ đi kèm trong
 
 ### Thiết lập môi trường thử nghiệm riêng nếu cần
 
-1. Dùng dự án Supabase thử nghiệm đã có schema website và dữ liệu FAQ mẫu. Áp dụng [migration FAQ và hạn mức](../../supabase/migrations/202612180025_rag_faq.sql) một lần. Không chạy thêm ví dụ SQL cũ trong hướng dẫn học.
+1. Dùng dự án Supabase thử nghiệm đã có schema website và dữ liệu FAQ mẫu. Áp dụng lần lượt [migration FAQ và hạn mức](../../supabase/migrations/202612180025_rag_faq.sql) và [migration luân phiên khóa Gemini](../../supabase/migrations/202612190026_rag_round_robin.sql) trước khi triển khai website. Không chạy thêm ví dụ SQL cũ trong hướng dẫn học.
 2. Tạo `.env.staging.local` ở gốc, đặt `NEXT_PUBLIC_SUPABASE_URL` và `SUPABASE_SECRET_KEY` của staging. Kiểm tra đúng máy chủ trong kết quả lệnh đầu trước khi thêm `--apply`. Lệnh này chỉ cập nhật vector trong bảng `rag_faq_vectors`. Không dùng bản Markdown làm nguồn production.
 
 ```bash
@@ -73,6 +73,7 @@ OMP_NUM_THREADS=4 python -m rag_chatbot.sync_vectors --env-file .env.staging.loc
 | `NEXT_PUBLIC_RAG_ENABLED` | `true` để mở UI và API. Mặc định tắt. Đổi biến này cần build lại.                                                                                     |
 | `RAG_E5_ENABLED`          | `true` để dùng E5 + pgvector. Nếu tắt hoặc tải model lỗi, dùng BM25.                                                                                       |
 | `GEMINI_API_KEY`          | Chỉ server. Dùng khóa phát triển cho Preview. Tách khóa production bằng phạm vi môi trường.                                                               |
+| `GEMINI_API_KEY_2` | Khóa thứ hai, chỉ dùng ở máy chủ. Hai khóa luân phiên theo số thứ tự gọi Gemini trong ngày. |
 | `GEMINI_MODEL`            | Mặc định `gemini-3.1-flash-lite`                                                                                                                                 |
 | `RAG_GEMINI_DAILY_LIMIT`  | Mặc định `0` tắt Gemini. Có thể đặt `20` cho thử nghiệm tùy quota thực tế. Đây là trần số lần gọi của ứng dụng, không phải quota Google. |
 

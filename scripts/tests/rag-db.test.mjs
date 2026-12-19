@@ -21,6 +21,12 @@ test("RAG migration, quotas, permissions and FAQ freshness", async (t) => {
   await db.exec(
     readFileSync("supabase/migrations/202612180025_rag_faq.sql", "utf8"),
   );
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/202612190026_rag_round_robin.sql",
+      "utf8",
+    ),
+  );
   const user = randomUUID(),
     faq = randomUUID(),
     hidden = randomUUID();
@@ -43,6 +49,13 @@ test("RAG migration, quotas, permissions and FAQ freshness", async (t) => {
     db.query("select rag_reserve($1,$2)", [user, randomUUID()]),
     /permission denied/,
   );
+  for (const role of ["authenticated", "anon"]) {
+    await db.exec(`set role ${role}`);
+    await assert.rejects(
+      db.query("select rag_reserve_generation(1000)"),
+      /permission denied/,
+    );
+  }
   await db.exec(
     "reset role; update qa_faqs set version=2; set role authenticated",
   );
@@ -74,4 +87,20 @@ test("RAG migration, quotas, permissions and FAQ freshness", async (t) => {
     (await db.query("select rag_allow_generation(1) ok")).rows[0].ok,
     false,
   );
+  const nextCall = async (cap) =>
+    (await db.query("select rag_reserve_generation($1) as n", [cap])).rows[0].n;
+  assert.equal(await nextCall(0), null);
+  assert.equal(await nextCall(1), null);
+  // The previous API has already spent call 1. Only calls 2–6 can succeed.
+  const numbers = await Promise.all(
+    Array.from({ length: 10 }, () => nextCall(6)),
+  );
+  assert.deepEqual(numbers.filter((n) => n !== null).sort(), [2, 3, 4, 5, 6]);
+  assert.equal(numbers.filter((n) => n === null).length, 5);
+  assert.equal(
+    (await db.query("select rag_allow_generation(6) ok")).rows[0].ok,
+    false,
+  );
+  await db.exec("update rag_gemini_calls set local_day = local_day - 1");
+  assert.equal(await nextCall(6), 1);
 });

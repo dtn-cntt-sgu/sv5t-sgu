@@ -2,16 +2,12 @@ import type { NextConfig } from "next";
 import { existsSync, readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
-// Reuse the Python development key on the server only.
-if (
-  process.env.NODE_ENV === "development" &&
-  !process.env.GEMINI_API_KEY &&
-  existsSync("rag_chatbot/.env")
-) {
-  const key = parseEnv(
-    readFileSync("rag_chatbot/.env", "utf8"),
-  ).GEMINI_API_KEY_1;
-  if (key) process.env.GEMINI_API_KEY = key;
+// Reuse both Python development keys on the server only.
+if (process.env.NODE_ENV === "development" && existsSync("rag_chatbot/.env")) {
+  const keys = parseEnv(readFileSync("rag_chatbot/.env", "utf8"));
+  for (const name of ["GEMINI_API_KEY_1", "GEMINI_API_KEY_2"]) {
+    if (!process.env[name] && keys[name]) process.env[name] = keys[name];
+  }
 }
 
 const nextConfig: NextConfig = {

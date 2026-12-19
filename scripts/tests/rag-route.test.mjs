@@ -57,6 +57,7 @@ function setup({
   backup,
   statuses = [],
   budget = Infinity,
+  counter = { calls: 0 },
 } = {}) {
   const calls = [];
   const keys = [];
@@ -64,9 +65,11 @@ function setup({
   const db = {
     rpc: async (name, args) => {
       calls.push(name);
-      if (name === "rag_allow_generation") {
+      if (name === "rag_reserve_generation") {
         limits.push(args.p_max);
-        return { data: !limited && limits.length <= budget };
+        if (limited || counter.calls >= Math.min(budget, args.p_max))
+          return { data: null };
+        return { data: ++counter.calls };
       }
       assert.equal(args.p_user, userId);
       return { data: { status: turn, remaining: 2, day: "2026-12-18" } };
@@ -154,6 +157,50 @@ function setup({
       route.POST({ json: async () => ({ requestId: randomUUID(), question }) }),
   };
 }
+
+test("Gemini alternates across workers and FAQ answers do not advance the counter", async () => {
+  const generated = {
+    status: "answered",
+    sourceIds: [faq.id],
+    answer: faq.answer,
+  };
+  const counter = { calls: 0 };
+  const worker = () => setup({ generated, backup: "second", counter });
+  const a = worker();
+  const b = worker();
+  await a.post();
+  await a.post(faq.question);
+  await b.post();
+  await a.post();
+  await a.post();
+  assert.deepEqual(a.keys, ["test", "test", "second"]);
+  assert.deepEqual(b.keys, ["second"]);
+  assert.equal(counter.calls, 4);
+  const cold = worker();
+  await Promise.all(Array.from({ length: 6 }, () => cold.post()));
+  assert.deepEqual(cold.keys, [
+    "test",
+    "second",
+    "test",
+    "second",
+    "test",
+    "second",
+  ]);
+});
+
+test("an even call can retry on the first project, then skip the throttled second project", async () => {
+  const ctx = setup({
+    generated: { status: "answered", sourceIds: [faq.id], answer: faq.answer },
+    backup: "second",
+    counter: { calls: 1 },
+    statuses: [429, 200, 200],
+  });
+  assert.equal((await (await ctx.post()).json()).data.kind, "ai");
+  assert.equal((await (await ctx.post()).json()).data.kind, "ai");
+  assert.deepEqual(ctx.keys, ["second", "test", "test"]);
+  assert.deepEqual(ctx.limits, [1000, 1000, 1000]);
+  assert.equal(ctx.calls.filter((name) => name === "rag_reserve").length, 2);
+});
 
 test("Gemini project failover respects the shared budget and one student turn", async () => {
   const generated = {

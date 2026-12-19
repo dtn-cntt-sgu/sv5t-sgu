@@ -145,10 +145,15 @@ export async function POST(request: Request) {
           sources,
           settings,
           async () => {
-            const budget = await admin.rpc("rag_allow_generation", {
-              p_max: settings.limit,
-            });
-            return !budget.error && budget.data === true;
+            const { data: callNumber, error } = await admin.rpc(
+              "rag_reserve_generation",
+              {
+                p_max: settings.limit,
+              },
+            );
+            return !error && Number.isSafeInteger(callNumber) && callNumber > 0
+              ? callNumber
+              : null;
           },
         ).catch(() => null);
         if (generated) result = { ...result, ...generated, kind: "ai" };

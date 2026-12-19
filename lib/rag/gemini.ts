@@ -16,19 +16,21 @@ function numbers(text: string) {
 }
 
 export function geminiSettings() {
-  const key =
+  const first =
     process.env.GEMINI_API_KEY?.trim() || process.env.GEMINI_API_KEY_1?.trim();
-  const backup = process.env.GEMINI_API_KEY_2?.trim();
+  const second = process.env.GEMINI_API_KEY_2?.trim();
+  const keys = [
+    ...new Set([first, second].filter((key): key is string => !!key)),
+  ];
   const model = process.env.GEMINI_MODEL ?? config.model;
   const limit = Number(process.env.RAG_GEMINI_DAILY_LIMIT ?? 0);
   if (
-    !key ||
+    !keys.length ||
     !/^gemini-[a-z0-9.-]+$/.test(model) ||
     !Number.isSafeInteger(limit) ||
     limit <= 0
   )
     return null;
-  const keys = backup && backup !== key ? [key, backup] : [key];
   return { keys, model, limit: Math.min(limit, 1500) };
 }
 
@@ -39,8 +41,17 @@ export async function generate(
   question: string,
   faqs: Faq[],
   settings: NonNullable<ReturnType<typeof geminiSettings>>,
-  reserveCall: () => Promise<boolean>,
+  reserveCall: () => Promise<number | null>,
 ) {
+  const available = settings.keys
+    .map((_, index) => index)
+    .filter((index) => retryAfter[index] <= Date.now());
+  if (!available.length) return null;
+
+  // The database assigns the order across all Vercel workers, including cold starts.
+  const callNumber = await reserveCall();
+  if (callNumber === null) return null;
+  const start = (callNumber - 1) % available.length;
   const sources = faqs.map(({ id, question, answer }) => ({
     id,
     question,
@@ -59,9 +70,17 @@ export async function generate(
   // Both projects share one timeout and one student turn. Retry only on quota.
   const signal = AbortSignal.timeout(10000);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${settings.model}:generateContent`;
-  for (const [index, key] of settings.keys.entries()) {
-    if (retryAfter[index] > Date.now()) continue;
-    if (signal.aborted || !(await reserveCall())) return null;
+  for (let attempt = 0; attempt < available.length; attempt++) {
+    const index = available[(start + attempt) % available.length];
+    if (attempt > 0) {
+      // A retry spends one more call, but must never repeat the failed key.
+      if (
+        signal.aborted ||
+        retryAfter[index] > Date.now() ||
+        (await reserveCall()) === null
+      )
+        return null;
+    }
     const response = await fetch(url, {
       method: "POST",
       redirect: "error",
@@ -69,7 +88,7 @@ export async function generate(
       signal,
       headers: {
         "Content-Type": "application/json",
-        "x-goog-api-key": key,
+        "x-goog-api-key": settings.keys[index],
       },
       body,
     });
