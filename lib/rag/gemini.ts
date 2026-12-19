@@ -16,7 +16,9 @@ function numbers(text: string) {
 }
 
 export function geminiSettings() {
-  const key = process.env.GEMINI_API_KEY;
+  const key =
+    process.env.GEMINI_API_KEY?.trim() || process.env.GEMINI_API_KEY_1?.trim();
+  const backup = process.env.GEMINI_API_KEY_2?.trim();
   const model = process.env.GEMINI_MODEL ?? config.model;
   const limit = Number(process.env.RAG_GEMINI_DAILY_LIMIT ?? 0);
   if (
@@ -26,45 +28,65 @@ export function geminiSettings() {
     limit <= 0
   )
     return null;
-  return { key, model, limit: Math.min(limit, 1500) };
+  const keys = backup && backup !== key ? [key, backup] : [key];
+  return { keys, model, limit: Math.min(limit, 1500) };
 }
+
+// Per warm worker only. Supabase enforces the shared daily cap across workers.
+const retryAfter = [0, 0];
 
 export async function generate(
   question: string,
   faqs: Faq[],
   settings: NonNullable<ReturnType<typeof geminiSettings>>,
+  reserveCall: () => Promise<boolean>,
 ) {
   const sources = faqs.map(({ id, question, answer }) => ({
     id,
     question,
     answer,
   }));
-  const response = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/" +
-      settings.model +
-      ":generateContent",
-    {
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: config.instruction }] },
+    contents: [
+      {
+        role: "user",
+        parts: [{ text: JSON.stringify({ question, sources }) }],
+      },
+    ],
+    generationConfig: config.generationConfig,
+  });
+  // Both projects share one timeout and one student turn. Retry only on quota.
+  const signal = AbortSignal.timeout(10000);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${settings.model}:generateContent`;
+  for (const [index, key] of settings.keys.entries()) {
+    if (retryAfter[index] > Date.now()) continue;
+    if (signal.aborted || !(await reserveCall())) return null;
+    const response = await fetch(url, {
       method: "POST",
       redirect: "error",
       cache: "no-store",
-      signal: AbortSignal.timeout(10000),
+      signal,
       headers: {
         "Content-Type": "application/json",
-        "x-goog-api-key": settings.key,
+        "x-goog-api-key": key,
       },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: config.instruction }] },
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: JSON.stringify({ question, sources }) }],
-          },
-        ],
-        generationConfig: config.generationConfig,
-      }),
-    },
-  );
-  if (!response.ok) return null;
+      body,
+    });
+    if (response.status === 429) {
+      const seconds = Number(response.headers.get("retry-after"));
+      retryAfter[index] =
+        Date.now() +
+        (Number.isFinite(seconds) && seconds > 0 ? seconds : 60) * 1000;
+      await response.body?.cancel();
+      continue;
+    }
+    return response.ok ? parseAnswer(response, faqs) : null;
+  }
+  return null;
+}
+
+async function parseAnswer(response: Response, faqs: Faq[]) {
   const candidate = (await response.json()).candidates?.[0];
   if (candidate?.finishReason !== "STOP") return null;
   const raw = candidate.content.parts

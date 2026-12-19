@@ -140,15 +140,18 @@ export async function POST(request: Request) {
       };
       const settings = geminiSettings();
       if (settings && result.kind !== "faq" && sources.length) {
-        const budget = await admin.rpc("rag_allow_generation", {
-          p_max: settings.limit,
-        });
-        if (!budget.error && budget.data === true) {
-          const generated = await generate(question, sources, settings).catch(
-            () => null,
-          );
-          if (generated) result = { ...result, ...generated, kind: "ai" };
-        }
+        const generated = await generate(
+          question,
+          sources,
+          settings,
+          async () => {
+            const budget = await admin.rpc("rag_allow_generation", {
+              p_max: settings.limit,
+            });
+            return !budget.error && budget.data === true;
+          },
+        ).catch(() => null);
+        if (generated) result = { ...result, ...generated, kind: "ai" };
       }
       if (result.sources.length) {
         const fresh = await db

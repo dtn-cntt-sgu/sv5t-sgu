@@ -17,7 +17,7 @@ const faq = {
 const env = {
   NEXT_PUBLIC_RAG_ENABLED: "true",
   GEMINI_API_KEY: "test",
-  RAG_GEMINI_DAILY_LIMIT: "10",
+  RAG_GEMINI_DAILY_LIMIT: "1000",
 };
 const read = (name) =>
   JSON.parse(readFileSync("rag_chatbot/" + name + ".json"));
@@ -27,7 +27,7 @@ const imports = {
   "@/rag_chatbot/topics.json": read("topics"),
   "@/rag_chatbot/gemini.json": read("gemini"),
 };
-function compile(file, deps, fetch) {
+function compile(file, deps, fetch, config = env) {
   const code = ts.transpileModule(readFileSync(file, "utf8"), {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
@@ -40,7 +40,7 @@ function compile(file, deps, fetch) {
     (id) => deps[id],
     mod,
     mod.exports,
-    { env },
+    { env: config },
     fetch,
   );
   return mod.exports;
@@ -54,12 +54,20 @@ function setup({
   generated,
   limited = false,
   used = 0,
+  backup,
+  statuses = [],
+  budget = Infinity,
 } = {}) {
   const calls = [];
+  const keys = [];
+  const limits = [];
   const db = {
     rpc: async (name, args) => {
       calls.push(name);
-      if (name === "rag_allow_generation") return { data: !limited };
+      if (name === "rag_allow_generation") {
+        limits.push(args.p_max);
+        return { data: !limited && limits.length <= budget };
+      }
       assert.equal(args.p_user, userId);
       return { data: { status: turn, remaining: 2, day: "2026-12-18" } };
     },
@@ -98,19 +106,26 @@ function setup({
       };
     },
   };
-  const gemini = compile("lib/rag/gemini.ts", imports, async (url, init) => {
-    calls.push("generate");
-    assert.equal(init.headers["x-goog-api-key"], "test");
-    if (!generated) return Response.json({}, { status: 429 });
-    return Response.json({
-      candidates: [
-        {
-          finishReason: "STOP",
-          content: { parts: [{ text: JSON.stringify(generated) }] },
-        },
-      ],
-    });
-  });
+  const gemini = compile(
+    "lib/rag/gemini.ts",
+    imports,
+    async (url, init) => {
+      calls.push("generate");
+      keys.push(init.headers["x-goog-api-key"]);
+      const status = statuses[keys.length - 1];
+      if (status && status !== 200) return Response.json({}, { status });
+      if (!generated) return Response.json({}, { status: 429 });
+      return Response.json({
+        candidates: [
+          {
+            finishReason: "STOP",
+            content: { parts: [{ text: JSON.stringify(generated) }] },
+          },
+        ],
+      });
+    },
+    { ...env, GEMINI_API_KEY_2: backup },
+  );
   const route = compile("app/api/v1/qa/chat/route.ts", {
     ...imports,
     "@/lib/rag/retrieval": retrieval,
@@ -132,11 +147,51 @@ function setup({
   });
   return {
     calls,
+    keys,
+    limits,
     get: route.GET,
     post: (question = "Các yêu cầu về hội nhập là gì?") =>
       route.POST({ json: async () => ({ requestId: randomUUID(), question }) }),
   };
 }
+
+test("Gemini project failover respects the shared budget and one student turn", async () => {
+  const generated = {
+    status: "answered",
+    sourceIds: [faq.id],
+    answer: faq.answer,
+  };
+  const cases = [
+    { statuses: [200], keys: ["test"], kind: "ai" },
+    { statuses: [429, 200], keys: ["test", "second"], kind: "ai" },
+    { statuses: [429, 429], keys: ["test", "second"], kind: "suggestions" },
+    { statuses: [429], budget: 1, keys: ["test"], kind: "suggestions" },
+    { statuses: [403], keys: ["test"], kind: "suggestions" },
+    { statuses: [429], backup: "test", keys: ["test"], kind: "suggestions" },
+    { statuses: [429], backup: "", keys: ["test"], kind: "suggestions" },
+  ];
+  for (const { keys, kind, ...opts } of cases) {
+    const ctx = setup({ generated, backup: "second", ...opts });
+    const { data } = await (await ctx.post()).json();
+    assert.equal(data.kind, kind);
+    assert.equal(data.remaining, 2);
+    assert.equal(ctx.calls.filter((name) => name === "rag_reserve").length, 1);
+    assert.deepEqual(ctx.keys, keys);
+    assert.deepEqual(
+      ctx.limits,
+      Array(opts.budget === 1 ? 2 : keys.length).fill(1000),
+    );
+  }
+});
+
+test("a warm worker skips projects in cooldown without spending more calls", async () => {
+  const ctx = setup({ backup: "second", statuses: [429, 429] });
+  await ctx.post();
+  const { data } = await (await ctx.post()).json();
+  assert.equal(data.kind, "suggestions");
+  assert.deepEqual(ctx.keys, ["test", "second"]);
+  assert.deepEqual(ctx.limits, [1000, 1000]);
+});
 
 test("opening nii only reads the student's remaining turns for the Vietnam day", async () => {
   const denied = setup({ role: false });
