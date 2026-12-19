@@ -56,32 +56,6 @@
 .launcher:hover {
   filter: brightness(1.08);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .launcher[aria-expanded="false"] svg {
-    animation: niiFloat 4.8s ease-in-out infinite;
-  }
-  .launcher[aria-expanded="false"] .eyes {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: niiBlink 4.8s ease-in-out infinite;
-  }
-}
-@keyframes niiFloat {
-  50% {
-    transform: translateY(-3px) rotate(-4deg);
-  }
-}
-@keyframes niiBlink {
-  0%,
-  44%,
-  48%,
-  100% {
-    transform: scaleY(1);
-  }
-  46% {
-    transform: scaleY(0.12);
-  }
-}
 .panel {
   display: flex;
   flex-direction: column;

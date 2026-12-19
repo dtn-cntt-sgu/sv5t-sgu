@@ -1,0 +1,211 @@
+.idle {
+  overflow: visible;
+  pointer-events: none;
+}
+.spark,
+.happy,
+.surprised {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .idle {
+    --cycle: 5s ease-in-out infinite;
+    animation: floatFace var(--cycle);
+  }
+  .spark {
+    animation: collect var(--cycle);
+    animation-delay: var(--delay);
+    filter: drop-shadow(0 1px 1px #ae5f1638);
+  }
+  .idle .badge {
+    animation: pulse var(--cycle);
+  }
+  .idle .gaze {
+    animation: followStars var(--cycle);
+  }
+  .idle .eyes,
+  .idle .smile,
+  .idle .cheeks,
+  .surprised,
+  .happy {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .idle .eyes {
+    animation: blink var(--cycle);
+  }
+  .idle .smile {
+    animation: smile var(--cycle);
+  }
+  .surprised {
+    animation: surprise var(--cycle);
+  }
+  .happy {
+    animation: grin var(--cycle);
+  }
+  .idle .cheeks {
+    animation: blush var(--cycle);
+  }
+}
+
+/* Stagger by 3% of the cycle. All five are visible together before the sweep. */
+@keyframes collect {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 7px)) rotate(-45deg) scale(0);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(var(--x), calc(var(--y) - 1px)) rotate(var(--tilt))
+      scale(1.18);
+  }
+  23%,
+  47% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(var(--tilt)) scale(1);
+  }
+  51% {
+    opacity: 1;
+    transform: translate(var(--x), calc(var(--y) - 3px)) rotate(0deg)
+      scale(0.82);
+    animation-timing-function: ease-in;
+  }
+  57% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.55), calc(var(--y) * 0.58 - 3px))
+      rotate(44deg) scale(0.72);
+    animation-timing-function: ease-out;
+  }
+  63%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(100deg) scale(0);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  55%,
+  87%,
+  100% {
+    transform: scale(1);
+  }
+  61% {
+    transform: scale(0.74) rotate(-12deg);
+  }
+  74% {
+    transform: scale(1.38) rotate(10deg);
+  }
+  81% {
+    transform: scale(0.89) rotate(-4deg);
+  }
+}
+@keyframes floatFace {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-3px) rotate(-4deg);
+  }
+  59% {
+    transform: translateY(-1px) rotate(3deg);
+  }
+  74% {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+}
+@keyframes followStars {
+  0%,
+  11%,
+  62%,
+  100% {
+    transform: translate(0, 0);
+  }
+  19% {
+    transform: translate(-2.5px, -2px);
+  }
+  30% {
+    transform: translate(0, -3px);
+  }
+  43%,
+  55% {
+    transform: translate(2.5px, -2px);
+  }
+}
+@keyframes blink {
+  0%,
+  7%,
+  11%,
+  84%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  9% {
+    transform: scaleY(0.2);
+  }
+  27%,
+  57% {
+    transform: scale(1.18, 1.1);
+    opacity: 1;
+  }
+  61%,
+  80% {
+    transform: scaleY(0.35);
+    opacity: 0;
+  }
+}
+@keyframes smile {
+  0%,
+  21%,
+  84%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  25%,
+  80% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+@keyframes surprise {
+  0%,
+  21%,
+  61%,
+  100% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  25%,
+  57% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes grin {
+  0%,
+  57%,
+  84%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0.85);
+  }
+  61%,
+  80% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+@keyframes blush {
+  60%,
+  85% {
+    transform: scaleY(1);
+  }
+  72% {
+    transform: scaleY(1.45);
+  }
+}

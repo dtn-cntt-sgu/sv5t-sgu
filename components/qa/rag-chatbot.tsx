@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError, mutation } from "@/lib/client/api";
 import type { Profile } from "@/lib/domain/models";
 import type { ChatReply } from "@/lib/rag/types";
+import { NiiFace } from "./nii-face";
 import { readHistory, saveTurn, type Turn } from "./nii-history";
 import styles from "./nii.module.css";
 
@@ -21,37 +22,6 @@ const prompts = [
   "Nộp hồ sơ như thế nào?",
 ];
 type Balance = { remaining: number; day: string };
-
-function NiiFace() {
-  return (
-    <svg viewBox="0 0 60 60" aria-hidden="true" fill="none">
-      <path
-        d="M10 31C10 17 20 12 31 12S51 20 51 32 42 50 30 50c-4 0-7-.5-9-1.5L11 52l2-10c-2-3-3-7-3-11Z"
-        fill="#fff"
-      />
-      <g className={styles.eyes} fill="#203371">
-        <rect x="21" y="26" width="4.5" height="8" rx="2.25" />
-        <rect x="35" y="26" width="4.5" height="8" rx="2.25" />
-      </g>
-      <g fill="#ffaaa2">
-        <ellipse cx="18.5" cy="36" rx="4" ry="2.3" />
-        <ellipse cx="42" cy="36" rx="4" ry="2.3" />
-      </g>
-      <path
-        d="M26 37q4.5 6 9 0"
-        stroke="#203371"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-      />
-      <path
-        d="m44 2 2.7 6 6.5.6-5 4.5 1.5 6.3-5.7-3.5-5.7 3.5 1.5-6.3-5-4.5 6.5-.6Z"
-        fill="#ffdc67"
-        stroke="#f5ab33"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function Reply({ reply }: { reply: Turn["reply"] }) {
   return (
@@ -400,7 +370,7 @@ export function RagChatbot({ userId }: { userId: string | null }) {
         aria-controls={open ? "nii-chat" : undefined}
         onClick={() => (open ? close() : show())}
       >
-        {open ? <X size={24} /> : <NiiFace />}
+        {open ? <X size={24} /> : <NiiFace idle />}
       </button>
     </aside>
   );
