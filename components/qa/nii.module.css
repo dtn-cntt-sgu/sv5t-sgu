@@ -1,3 +1,16 @@
+/* Fontsource Dancing Script, Latin 700. Only the short English title uses it. */
+@font-face {
+  font-family: "Dancing Script";
+  src:
+    url("../../assets/fonts/dancing-script/DancingScript-Bold.woff2")
+      format("woff2"),
+    url("../../assets/fonts/dancing-script/DancingScript-Bold.woff")
+      format("woff");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 .widget {
   --gutter: clamp(12px, 2.2vw, 28px);
   --blue: #344dd5;
@@ -106,10 +119,13 @@
 }
 .header h2 {
   margin: 0;
-  font-size: 22px;
-  font-weight: 750;
-  line-height: 1.25;
-  letter-spacing: -0.5px;
+  font-family:
+    "Dancing Script", "Segoe Script", "Snell Roundhand", "Brush Script MT",
+    "Comic Sans MS", cursive;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: normal;
 }
 .header p {
   margin: 3px 0 0;
@@ -337,7 +353,7 @@
     padding: 6px 12px;
   }
   .header h2 {
-    font-size: 17px;
+    font-size: 23px;
   }
   .face {
     width: 40px;
