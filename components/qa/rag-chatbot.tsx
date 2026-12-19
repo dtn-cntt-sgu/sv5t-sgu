@@ -16,7 +16,7 @@ function greeting(remaining: number) {
     : `Chào cậu, hôm nay cậu còn ${remaining} lượt hỏi. Tớ có thể giúp gì cho cậu này?`;
 }
 const tired =
-  "Tớ mệt gồi cậu ơi, huhu 😭. Qua 00:00 giờ tớ, lại có 3 lượt cho cậu nha!";
+  "Tớ mệt gồi cậu ơi, huhu 😭. Qua 00:00 giờ, tớ lại có 3 lượt cho cậu nha!";
 const prompts = [
   "Tiêu chí Hội nhập tốt gồm những gì?",
   "Nộp hồ sơ như thế nào?",
