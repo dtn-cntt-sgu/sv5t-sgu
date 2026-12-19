@@ -68,13 +68,13 @@ OMP_NUM_THREADS=4 python -m rag_chatbot.sync_vectors --env-file .env.staging.loc
 3. Kiểm tra lại bằng lệnh đầu, kỳ vọng còn 0 FAQ cần cập nhật. Chạy lại sau khi sửa câu hỏi hoặc sắp xếp. BM25 đọc FAQ hiện hành. Vector cũ bị loại theo phiên bản. Xóa FAQ sẽ xóa cả vector.
 4. Khi có Supabase staging, trỏ Vercel Preview tới dự án đó, thiết lập các biến sau rồi build lại. Vercel cần được cấp khóa Gemini riêng vì file Python `rag_chatbot/.env` chỉ dùng ở local.
 
-| Biến | Giá trị thử nghiệm |
-|---|---|
-| `NEXT_PUBLIC_RAG_ENABLED` | `true` để mở UI và API. Mặc định tắt. Đổi biến này cần build lại. |
-| `RAG_E5_ENABLED` | `true` để dùng E5 + pgvector. Nếu tắt hoặc tải model lỗi, dùng BM25. |
-| `GEMINI_API_KEY` | Chỉ server. Dùng khóa phát triển cho Preview. Tách khóa production bằng phạm vi môi trường. |
-| `GEMINI_MODEL` | Mặc định `gemini-3.1-flash-lite` |
-| `RAG_GEMINI_DAILY_LIMIT` | Mặc định `0` tắt Gemini. Có thể đặt `20` cho thử nghiệm tùy quota thực tế. Đây là trần số lần gọi của ứng dụng, không phải quota Google. |
+| Biến                       | Giá trị thử nghiệm                                                                                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_RAG_ENABLED` | `true` để mở UI và API. Mặc định tắt. Đổi biến này cần build lại.                                                                                     |
+| `RAG_E5_ENABLED`          | `true` để dùng E5 + pgvector. Nếu tắt hoặc tải model lỗi, dùng BM25.                                                                                       |
+| `GEMINI_API_KEY`          | Chỉ server. Dùng khóa phát triển cho Preview. Tách khóa production bằng phạm vi môi trường.                                                               |
+| `GEMINI_MODEL`            | Mặc định `gemini-3.1-flash-lite`                                                                                                                                 |
+| `RAG_GEMINI_DAILY_LIMIT`  | Mặc định `0` tắt Gemini. Có thể đặt `20` cho thử nghiệm tùy quota thực tế. Đây là trần số lần gọi của ứng dụng, không phải quota Google. |
 
 5. Đăng nhập bằng tài khoản sinh viên, mở nii ngay trên dashboard. Thử nguyên văn một FAQ, một câu diễn đạt lại và một câu không đủ nguồn. Lượt thứ tư cần bị chặn. Mở chi tiết FAQ không phát sinh lượt mới. Kiểm tra tài khoản khác độc lập, chuyển ngày theo giờ Việt Nam, nhiều tab, lỗi model và thời gian khởi động lạnh. Trước khi mở rộng, kiểm tra tải thật trên Preview và chấm tay độ chính xác, trích dẫn, khả năng từ chối.
 6. Tắt riêng Gemini bằng hạn mức 0, tắt E5 bằng `RAG_E5_ENABLED=false`, hoặc đặt `NEXT_PUBLIC_RAG_ENABLED=false` và redeploy để trở về Hỏi đáp cũ. Không cần xóa bảng. Bảng lượt lưu UUID yêu cầu theo ngày để chống gửi trùng, không lưu câu hỏi hay hội thoại. Lỗi kết nối sau khi đã nhận yêu cầu có thể khiến lượt vẫn được tính, nhất là khi function bị dừng đột ngột.

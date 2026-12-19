@@ -16,7 +16,7 @@ function greeting(remaining: number) {
     : `Chào cậu, hôm nay cậu còn ${remaining} lượt hỏi. Tớ có thể giúp gì cho cậu này?`;
 }
 const tired =
-  "Tớ mệt gồi cậu ơi, huhu 😭. Qua 0 giờ tớ lại có 3 lượt cho cậu nha!";
+  "Tớ mệt gồi cậu ơi, huhu 😭. Qua 00:00 giờ tớ, lại có 3 lượt cho cậu nha!";
 const prompts = [
   "Tiêu chí Hội nhập tốt gồm những gì?",
   "Nộp hồ sơ như thế nào?",
@@ -243,7 +243,7 @@ export function RagChatbot({ userId }: { userId: string | null }) {
                 <>
                   <div className={styles.bubble}>
                     Chào cậu, tớ là nii! Đăng nhập bằng tài khoản sinh viên để
-                    hỏi tớ về Sinh viên 5 Tốt nha!
+                    hỏi tớ về danh hiệu Sinh viên 5 Tốt nha!
                   </div>
                   <Link href="/login" className={styles.login}>
                     Đăng nhập <ArrowRight size={18} aria-hidden />
