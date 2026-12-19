@@ -253,8 +253,6 @@
   border-top: 1px solid #e3e9f6;
 }
 .meta {
-  display: flex;
-  justify-content: space-between;
   color: #52628c;
   font-size: 12px;
   font-weight: 600;
@@ -300,6 +298,7 @@
 .composer small {
   display: block;
   margin-top: 8px;
+  text-align: center;
   font-size: 11px;
   color: #60708f;
 }

@@ -286,7 +286,6 @@ export function RagChatbot({ userId }: { userId: string }) {
                     ? "Đang kiểm tra lượt hỏi…"
                     : "3 lượt mỗi ngày"}
               </span>
-              <a href="/dashboard/qa#exchange">Hỏi riêng</a>
             </div>
             <div className={styles.entry}>
               <textarea
