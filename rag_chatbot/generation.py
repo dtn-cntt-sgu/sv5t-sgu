@@ -86,11 +86,11 @@ def answer(query, hits, *, selected=None, model=None):
             if result:
                 text, cited = result
                 return text + "\n\n" + "\n".join(
-                    f"Nguồn FAQ {f.position} · {f.question} (v{f.version})" for f in cited)
+                    f"Nguồn FAQ {f.position} - {f.question} (v{f.version})" for f in cited)
             heading = "FAQ chưa đủ thông tin để trả lời chắc chắn."
         return heading + "\n" + "\n".join(
-            f"FAQ {f.position} · {f.question}" for f in candidates)
+            f"FAQ {f.position} - {f.question}" for f in candidates)
     else:
-        source, heading = candidates[0], "FAQ gợi ý · Hãy kiểm tra câu hỏi gốc"
+        source, heading = candidates[0], "FAQ gợi ý - Hãy kiểm tra câu hỏi gốc"
     return (f"{heading}\n{source.question}\n\n{source.answer}"
-            f"\n\nNguồn FAQ {source.position} · phiên bản {source.version}")
+            f"\n\nNguồn FAQ {source.position} - phiên bản {source.version}")

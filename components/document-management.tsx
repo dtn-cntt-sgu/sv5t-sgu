@@ -60,7 +60,7 @@ export function DocumentManagement() {
               <div>
                 <h3>{d.title}</h3>
                 <p>
-                  {d.is_published ? "Đã công bố" : "Chưa công bố"} ·{" "}
+                  {d.is_published ? "Đã công bố" : "Chưa công bố"} -{" "}
                   {d.category === "TEMPLATE"
                     ? "Sinh viên đăng nhập"
                     : "Công khai"}

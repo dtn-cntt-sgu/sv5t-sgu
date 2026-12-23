@@ -39,8 +39,8 @@ def evaluate_index(index):
         results = {q: [f.position for f, _ in hits] for q, hits in zip(queries, batches)}
         report = evaluate_search(lambda q, k: results[q][:k], samples=samples)
         reports[label] = report
-        print(f"{label} ({len(samples)} câu) · Top-1 {report['top1_accuracy']:.1%}"
-              f" · Hit@3 {report['hit_rate_at_k']:.1%} · MRR@3 {report['mrr_at_k']:.4f}")
+        print(f"{label} ({len(samples)} câu) - Top-1 {report['top1_accuracy']:.1%}"
+              f" - Hit@3 {report['hit_rate_at_k']:.1%} - MRR@3 {report['mrr_at_k']:.4f}")
     return reports
 
 

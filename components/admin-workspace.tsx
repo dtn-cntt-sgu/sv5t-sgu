@@ -80,7 +80,7 @@ export function AdminOverview() {
               {
                 label: "Minh chứng đã xác nhận",
                 value: bytesLabel(storage.data.r2.committedBytes),
-                sub: `${bytesLabel(storage.data.r2.reservedBytes)} đang giữ chỗ · ngưỡng ${bytesLabel(storage.data.r2.hardLimitBytes)}`,
+                sub: `${bytesLabel(storage.data.r2.reservedBytes)} đang giữ chỗ - ngưỡng ${bytesLabel(storage.data.r2.hardLimitBytes)}`,
                 icon: HardDrive,
               },
               {

@@ -276,7 +276,7 @@ export function PresidentNotifications() {
               <summary>
                 <strong>{notice.title}</strong>
                 <small>
-                  {time(notice.created_at)} · {notice.author_name}
+                  {time(notice.created_at)} - {notice.author_name}
                 </small>
               </summary>
               <FormattedText text={notice.body} />
@@ -410,7 +410,7 @@ function StudentInbox() {
               <strong>{notice.title}</strong>
             </span>
             <small>{time(notice.created_at)}</small>
-            <span>{notice.read_at ? "Đã đọc" : "Chưa đọc · Nhấn để xem"}</span>
+            <span>{notice.read_at ? "Đã đọc" : "Chưa đọc - Nhấn để xem"}</span>
           </button>
         ))}
         <Pagination
@@ -429,7 +429,7 @@ function StudentInbox() {
             <span className={styles.eyebrow}>HỘI SINH VIÊN TRƯỜNG</span>
             <h2>{selected.title}</h2>
             <p className={styles.metadata}>
-              {selected.author_name} · {time(selected.created_at)}
+              {selected.author_name} - {time(selected.created_at)}
             </p>
             <FormattedText text={selected.body} />
             {marking === selected.id && (

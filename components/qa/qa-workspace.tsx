@@ -695,7 +695,7 @@ function QuestionCard({
       <div className={styles.questionMeta}>
         <span>
           {president
-            ? `${q.student_name}${q.student_code ? ` · ${q.student_code}` : ""}`
+            ? `${q.student_name}${q.student_code ? ` - ${q.student_code}` : ""}`
             : "Câu hỏi của bạn"}
         </span>
         <span className={q.answer ? styles.answeredBadge : styles.waitingBadge}>
@@ -707,7 +707,7 @@ function QuestionCard({
       <p className={styles.questionText}>{q.question}</p>
       {q.answer ? (
         <div className={styles.reply}>
-          <strong>Hội Sinh viên Trường · {q.answered_name}</strong>
+          <strong>Hội Sinh viên Trường - {q.answered_name}</strong>
           <p>{q.answer}</p>
           <small>{q.answered_at && date(q.answered_at)}</small>
         </div>

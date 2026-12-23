@@ -51,7 +51,7 @@ def sync(db, apply=False):
     current = read_all(db, "rag_faq_vectors",
                        "faq_id,source_version,model_id,content_hash", "faq_id.asc")
     updates = prepare(faqs, current)
-    print(f"Tổng số FAQ {len(faqs)} · cần cập nhật {len(updates)}")
+    print(f"Tổng số FAQ {len(faqs)} - cần cập nhật {len(updates)}")
     if not apply or not updates:
         return
     encoder = Encoder("e5")
@@ -80,6 +80,6 @@ if __name__ == "__main__":
     headers = {"apikey": key}
     if not key.startswith("sb_secret_"):
         headers["Authorization"] = f"Bearer {key}"
-    print("Đích", target.hostname, "·", "ghi dữ liệu" if args.apply else "chỉ kiểm tra")
+    print("Đích", target.hostname, "-", "ghi dữ liệu" if args.apply else "chỉ kiểm tra")
     with httpx.Client(base_url=url + "/rest/v1/", headers=headers, timeout=30) as client:
         sync(client, args.apply)

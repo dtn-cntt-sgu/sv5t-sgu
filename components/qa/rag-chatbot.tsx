@@ -67,7 +67,7 @@ function Reply({ reply, animate }: { reply: Turn["reply"]; animate: boolean }) {
           <details key={f.id}>
             <summary>
               <ChevronRight size={15} aria-hidden />
-              FAQ {f.position} · {f.question}
+              FAQ {f.position} - {f.question}
             </summary>
             <p>{f.answer}</p>
           </details>

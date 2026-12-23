@@ -9,7 +9,7 @@ export function PdfPreview({ source }: { source: string }) {
       tabIndex={0}
     >
       <p className="pdf-status">
-        {preview.pages.length} trang ·{" "}
+        {preview.pages.length} trang -{" "}
         <a href={source} target="_blank" rel="noreferrer">
           Mở hoặc tải bản PDF gốc
         </a>
