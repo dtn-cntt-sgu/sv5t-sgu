@@ -1,6 +1,6 @@
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 24px;
   align-items: start;
 }
@@ -12,6 +12,45 @@
   border: 1px solid #dfe9f6;
   border-radius: 22px;
   background: linear-gradient(145deg, #f0edff 0%, #e7f8ff 50%, #effcfa 100%);
+}
+.faqHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1 1 180px;
+  max-width: 320px;
+  min-width: 0;
+  padding: 0 13px;
+  border: 1px solid #ceddf2;
+  border-radius: 12px;
+  color: #5274a8;
+  background: #ffffffdb;
+}
+.search:focus-within {
+  outline: 2px solid #688bef;
+  outline-offset: 1px;
+}
+.search input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #203e69;
+  font: inherit;
+  font-size: 14px;
+}
+.search input::placeholder {
+  color: #627899;
 }
 .heading {
   display: flex;
@@ -45,9 +84,56 @@
   font-size: 14px;
   line-height: 1.8;
 }
+.faqList,
+.questionList {
+  max-height: clamp(20rem, 52dvh, 36rem);
+  overflow-y: auto;
+  padding-inline-end: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #9eb5de transparent;
+}
 .faqList {
   display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
   gap: 12px;
+}
+@media (width > 1100px) {
+  :global(.portal-content):has(> .columns) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 0;
+  }
+  .columns {
+    flex: 1 0 0;
+    min-height: 0;
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .common,
+  .private {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .faqHeader {
+    flex-wrap: nowrap;
+  }
+  .common > button {
+    align-self: flex-start;
+  }
+  .faqList:not(:empty),
+  .questionList,
+  .private > .empty {
+    flex: 1 1 0;
+    min-height: 130px;
+    max-height: none;
+    overflow-y: auto;
+  }
+  .faqList:not(:empty) {
+    min-height: 180px;
+  }
 }
 .faq {
   overflow: hidden;
@@ -167,7 +253,7 @@
 .columns textarea {
   resize: vertical;
 }
-.columns input:focus,
+.faqEditor input:focus,
 .columns textarea:focus {
   outline: 2px solid #688bef;
   outline-offset: 1px;
@@ -259,9 +345,11 @@
 }
 .question {
   padding: 20px;
-  margin-bottom: 16px;
   border: 1px solid #dfe7f4;
   border-radius: 14px;
+}
+.question + .question {
+  margin-top: 16px;
 }
 .questionMeta {
   display: flex;
@@ -338,9 +426,33 @@
   margin-top: 20px;
 }
 .columns button:focus-visible,
+.questionList:focus-visible,
+.faqList:focus-visible,
 .faq summary:focus-visible {
   outline: 2px solid #4b70d8;
   outline-offset: 3px;
+}
+@media (width > 1100px) and (height < 900px) {
+  .columns > .private,
+  .common {
+    padding: 18px;
+  }
+  .intro,
+  .historyHeading {
+    margin: 10px 0 14px;
+  }
+  .ask {
+    padding-bottom: 12px;
+  }
+  .ask textarea {
+    height: 86px;
+  }
+  .private > .empty {
+    padding: 10px;
+  }
+  .empty p {
+    margin: 4px 0;
+  }
 }
 @media (max-width: 1100px) {
   .columns {
@@ -348,6 +460,9 @@
   }
 }
 @media (max-width: 600px) {
+  .search {
+    max-width: none;
+  }
   .common {
     padding: 20px;
   }

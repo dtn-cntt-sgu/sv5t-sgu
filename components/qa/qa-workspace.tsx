@@ -15,6 +15,7 @@ import {
   MessageCircle,
   Pencil,
   Plus,
+  Search,
   Send,
   Trash2,
   X,
@@ -132,19 +133,6 @@ export function QaWorkspace({ president = false }: { president?: boolean }) {
       )}
       <div className={styles.columns}>
         <section className={styles.common} aria-label="Câu hỏi chung">
-          <div className={styles.heading}>
-            <span className={styles.icon}>
-              <HelpCircle size={24} />
-            </span>
-            <div>
-              <span className={styles.eyebrow}>THÔNG TIN HỮU ÍCH</span>
-              <h2>Câu hỏi thường gặp</h2>
-            </div>
-          </div>
-          <p className={styles.intro}>
-            Những giải đáp chung giúp bạn chuẩn bị tốt hơn cho hành trình Sinh
-            viên 5 Tốt.
-          </p>
           <FaqPanel
             faqs={data?.faqs ?? []}
             president={president}
@@ -170,7 +158,7 @@ export function QaWorkspace({ president = false }: { president?: boolean }) {
           <p className={styles.intro}>
             {president
               ? `${data?.waiting ?? 0} câu hỏi đang chờ phản hồi.`
-              : "Câu hỏi và câu trả lời ở đây chỉ hiển thị với bạn và Hội Sinh viên Trường."}
+              : "Q&A này chỉ hiển thị với bạn và Hội Sinh viên Trường."}
           </p>
           {!president && (
             <AskForm
@@ -199,14 +187,21 @@ export function QaWorkspace({ president = false }: { president?: boolean }) {
           {loading ? (
             <p role="status">Đang tải câu hỏi…</p>
           ) : data?.questions.length ? (
-            data.questions.map((question) => (
-              <QuestionCard
-                key={question.id}
-                question={question}
-                president={president}
-                reload={reload}
-              />
-            ))
+            <div
+              className={styles.questionList}
+              role="region"
+              aria-label={president ? "Danh sách câu hỏi" : "Lịch sử hỏi đáp"}
+              tabIndex={0}
+            >
+              {data.questions.map((question) => (
+                <QuestionCard
+                  key={question.id}
+                  question={question}
+                  president={president}
+                  reload={reload}
+                />
+              ))}
+            </div>
           ) : (
             !error && (
               <div className={styles.empty}>
@@ -246,6 +241,14 @@ export function QaWorkspace({ president = false }: { president?: boolean }) {
   );
 }
 
+function normalizeSearch(text: string) {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/đ/g, "d");
+}
+
 function FaqPanel({
   faqs,
   president,
@@ -257,6 +260,15 @@ function FaqPanel({
   ready: boolean;
   reload: () => Promise<void>;
 }) {
+  const [search, setSearch] = useState("");
+  const keywords = normalizeSearch(search).trim().split(/\s+/);
+  const searching = !!search.trim();
+  const results = searching
+    ? faqs.filter((faq) => {
+        const text = normalizeSearch(faq.question + " " + faq.answer);
+        return keywords.every((keyword) => text.includes(keyword));
+      })
+    : faqs;
   const [editing, setEditing] = useState<{
     id: string;
     version: number;
@@ -304,6 +316,31 @@ function FaqPanel({
   }
   return (
     <>
+      <div className={styles.faqHeader}>
+        <div className={styles.heading}>
+          <span className={styles.icon}>
+            <HelpCircle size={24} />
+          </span>
+          <div>
+            <span className={styles.eyebrow}>THÔNG TIN HỮU ÍCH</span>
+            <h2>Câu hỏi thường gặp</h2>
+          </div>
+        </div>
+        <label className={styles.search}>
+          <Search size={18} aria-hidden />
+          <input
+            type="search"
+            aria-label="Tìm trong câu hỏi và câu trả lời thường gặp"
+            placeholder="Tìm theo từ khóa…"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+      </div>
+      <p className={styles.intro}>
+        Những giải đáp chung giúp bạn chuẩn bị tốt hơn cho hành trình Sinh
+        viên 5 Tốt.
+      </p>
       {president && (
         <button
           type="button"
@@ -398,8 +435,19 @@ function FaqPanel({
           {message}
         </p>
       )}
-      <div className={styles.faqList}>
-        {faqs.map((faq, index) => (
+      <div
+        key={search}
+        className={styles.faqList}
+        role="region"
+        aria-label="Câu hỏi thường gặp"
+        tabIndex={results.length ? 0 : undefined}
+      >
+        {ready && searching && !results.length && (
+          <p role="status" className={styles.empty}>
+            Không tìm thấy câu hỏi phù hợp. Bạn thử từ khóa khác nhé.
+          </p>
+        )}
+        {results.map((faq, index) => (
           <article key={faq.id} className={styles.faq}>
             <details name="common-questions">
               <summary>
@@ -415,7 +463,7 @@ function FaqPanel({
                   type="button"
                   title="Đưa lên"
                   aria-label={`Đưa lên: ${faq.question}`}
-                  disabled={busy || !ready || index === 0}
+                  disabled={busy || !ready || searching || index === 0}
                   onClick={() =>
                     void mutate(
                       {
@@ -434,7 +482,9 @@ function FaqPanel({
                   type="button"
                   title="Đưa xuống"
                   aria-label={`Đưa xuống: ${faq.question}`}
-                  disabled={busy || !ready || index === faqs.length - 1}
+                  disabled={
+                    busy || !ready || searching || index === faqs.length - 1
+                  }
                   onClick={() =>
                     void mutate(
                       {
@@ -500,7 +550,7 @@ function FaqPanel({
           </article>
         ))}
       </div>
-      {ready && faqs.length === 0 && (
+      {ready && !searching && faqs.length === 0 && (
         <div className={styles.empty}>
           <HelpCircle size={30} />
           <p>
@@ -583,7 +633,7 @@ function AskForm({
             }}
           />
           <div className={styles.sendRow}>
-            <small>{question.length}/3.000 ký tự · Mỗi lần một câu hỏi</small>
+            <small>{question.length}/3.000 ký tự - Mỗi lần một câu hỏi</small>
             <button
               className="button button-primary"
               disabled={busy || !ready || question.trim().length < 2}
