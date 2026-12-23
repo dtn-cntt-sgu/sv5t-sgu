@@ -36,6 +36,8 @@ supabase/.temp/
 !/tests/browser/
 /tests/browser/*
 !/tests/browser/auth-typography.spec.ts
+!/tests/browser/password-recovery.spec.ts
+/test-results/
 
 /secret
 

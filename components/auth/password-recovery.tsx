@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { isAuthError } from "@supabase/supabase-js";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -12,28 +13,47 @@ import {
 import { Brand } from "@/components/brand";
 import { createClient } from "@/lib/supabase/client";
 
-export function ForgotPassword() {
+type RecoveryMessage = { success: boolean; text: string };
+
+export function ForgotPassword({
+  invalidLink = false,
+}: {
+  invalidLink?: boolean;
+}) {
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<RecoveryMessage | undefined>(
+    invalidLink
+      ? {
+          success: false,
+          text: "Không thể xác minh liên kết. Hãy yêu cầu liên kết mới và mở trên cùng trình duyệt.",
+        }
+      : undefined,
+  );
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
-    const email = String(new FormData(event.currentTarget).get("email"));
+    setMessage(undefined);
+    const email = String(new FormData(event.currentTarget).get("email")).trim();
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
       });
       if (error) throw error;
-      // Do not reveal whether an account exists.
-      setMessage(
-        "Nếu email tồn tại trong hệ thống, hướng dẫn đặt lại mật khẩu đã được gửi.",
-      );
-    } catch {
-      setMessage(
-        "Nếu email tồn tại trong hệ thống, hướng dẫn đặt lại mật khẩu đã được gửi.",
-      );
+      setMessage({
+        success: true,
+        text: "Đã tiếp nhận yêu cầu. Nếu email đã đăng ký, hãy kiểm tra hộp thư và thư rác. Mở liên kết trên trình duyệt này.",
+      });
+    } catch (error) {
+      const status = isAuthError(error) ? error.status : undefined;
+      setMessage({
+        success: false,
+        text:
+          status === 429
+            ? "Bạn đã gửi quá nhiều yêu cầu. Vui lòng chờ rồi thử lại."
+            : "Không thể gửi yêu cầu khôi phục. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi tiếp diễn.",
+      });
     } finally {
       setPending(false);
     }
@@ -66,9 +86,12 @@ export function ForgotPassword() {
           </div>
         </label>
         {message && (
-          <p className="form-message success" role="status">
-            <CheckCircle2 size={17} />
-            {message}
+          <p
+            className={`form-message ${message.success ? "success" : "error"}`}
+            role={message.success ? "status" : "alert"}
+          >
+            {message.success && <CheckCircle2 size={17} />}
+            {message.text}
           </p>
         )}
         <button
@@ -95,11 +118,12 @@ export function ForgotPassword() {
 
 export function ResetPassword() {
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<{ success: boolean; text: string }>();
+  const [message, setMessage] = useState<RecoveryMessage>();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
+    setMessage(undefined);
     const data = new FormData(event.currentTarget);
     const password = String(data.get("password"));
     if (password !== data.get("confirmPassword")) {
@@ -115,10 +139,21 @@ export function ResetPassword() {
         success: true,
         text: "Đổi mật khẩu thành công. Bạn có thể đăng nhập lại.",
       });
-    } catch {
+    } catch (error) {
+      const code = isAuthError(error) ? error.code : undefined;
       setMessage({
         success: false,
-        text: "Liên kết không hợp lệ hoặc đã hết hạn. Hãy gửi yêu cầu mới.",
+        text:
+          code === "same_password"
+            ? "Hãy chọn mật khẩu khác mật khẩu hiện tại."
+            : code === "weak_password"
+              ? "Mật khẩu chưa đủ mạnh. Hãy chọn mật khẩu phức tạp hơn."
+              : isAuthError(error) &&
+                  (error.status === 401 ||
+                    error.name === "AuthSessionMissingError" ||
+                    code === "session_not_found")
+                ? "Liên kết không hợp lệ hoặc đã hết hạn. Hãy gửi yêu cầu mới."
+                : "Không thể cập nhật mật khẩu. Vui lòng thử lại sau.",
       });
     } finally {
       setPending(false);
@@ -166,7 +201,7 @@ export function ResetPassword() {
         {message && (
           <p
             className={`form-message ${message.success ? "success" : "error"}`}
-            role="status"
+            role={message.success ? "status" : "alert"}
           >
             {message.success && <CheckCircle2 size={17} />}
             {message.text}

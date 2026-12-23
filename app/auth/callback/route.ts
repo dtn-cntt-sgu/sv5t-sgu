@@ -20,6 +20,11 @@ export async function GET(request: Request) {
       );
   }
   return NextResponse.redirect(
-    new URL("/login?error=verification", url.origin),
+    new URL(
+      url.searchParams.get("next") === "/reset-password"
+        ? "/forgot-password?error=verification"
+        : "/login?error=verification",
+      url.origin,
+    ),
   );
 }
