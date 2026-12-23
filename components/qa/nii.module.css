@@ -268,12 +268,6 @@
   padding: 13px 16px 14px;
   border-top: 1px solid #e3e9f6;
 }
-.meta {
-  color: #52628c;
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 9px;
-}
 .entry {
   display: flex;
   align-items: center;

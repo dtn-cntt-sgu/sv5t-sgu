@@ -17,6 +17,12 @@ function greeting(remaining: number) {
 }
 const tired =
   "Tớ mệt gồi cậu ơi, huhu 😭. Qua 00:00 giờ, tớ lại có 3 lượt cho cậu nha!";
+const placeholdersByRemaining = [
+  "Hẹn cậu ngày mai nha!",
+  "Ê... còn 1 lần thôi đó, hỏi kĩ kĩ nha!",
+  "Còn 2 lượt nữa đó, hỏi đi nè!",
+  "Cậu muốn hỏi tớ gì vậy?",
+];
 const prompts = [
   "Tiêu chí Hội nhập tốt gồm những gì?",
   "Nộp hồ sơ như thế nào?",
@@ -372,15 +378,6 @@ export function RagChatbot({ userId }: { userId: string | null }) {
                 {exhausted && <div className={styles.bubble}>{tired}</div>}
               </div>
               <form onSubmit={submit} className={styles.composer}>
-                <div className={styles.meta}>
-                  <span>
-                    {balance
-                      ? "Còn " + balance.remaining + "/3 lượt hôm nay"
-                      : checking
-                        ? "Đang kiểm tra lượt hỏi…"
-                        : "3 lượt mỗi ngày"}
-                  </span>
-                </div>
                 <div className={styles.entry}>
                   <textarea
                     aria-label="Tin nhắn cho nii"
@@ -392,7 +389,9 @@ export function RagChatbot({ userId }: { userId: string | null }) {
                     disabled={busy || checking || exhausted}
                     value={question}
                     placeholder={
-                      exhausted ? "Hẹn cậu ngày mai nha!" : "Nhắn cho nii…"
+                      checking
+                        ? "Đang kiểm tra lượt hỏi…"
+                        : placeholdersByRemaining[balance?.remaining ?? 3]
                     }
                     onChange={(e) => {
                       setQuestion(e.target.value);
