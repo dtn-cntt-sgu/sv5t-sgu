@@ -23,23 +23,56 @@ const prompts = [
 ];
 type Balance = { remaining: number; day: string };
 
-function Reply({ reply }: { reply: Turn["reply"] }) {
+const searching = "Tớ đang tìm nè...";
+const faqIntro = "Tớ tìm thấy câu này trong FAQ nè!";
+const searchDuration = 400;
+
+function useTypedText(text: string, duration: number, animate: boolean) {
+  const [length, setLength] = useState(0);
+
+  useEffect(() => {
+    if (!animate) return;
+    // Keep Vietnamese combining marks and emoji together.
+    const segments = Array.from(new Intl.Segmenter("vi").segment(text));
+    const start = performance.now();
+    let frame: number;
+    function tick(now: number) {
+      const count = Math.floor(((now - start) / duration) * segments.length);
+      setLength(segments[Math.max(0, count)]?.index ?? text.length);
+      if (count < segments.length) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [animate, duration, text]);
+
+  return animate ? text.slice(0, length) : text;
+}
+
+function Searching() {
+  const text = useTypedText(searching, searchDuration, true);
+  return <div className={styles.bubble}>{text}</div>;
+}
+
+function Reply({ reply, animate }: { reply: Turn["reply"]; animate: boolean }) {
+  const intro = reply.kind === "faq" ? faqIntro : "";
+  const text = intro + reply.answer;
+  const visible = useTypedText(text, Math.min(6000, text.length * 10), animate);
+  const done = visible === text;
   return (
     <div className={styles.bubble}>
-      {reply.kind === "faq" && (
-        <strong>Tớ tìm thấy câu này trong FAQ nè!</strong>
-      )}
-      <p>{reply.answer}</p>
-      {reply.sources.map((f) => (
-        <details key={f.id}>
-          <summary>
-            <ChevronRight size={15} aria-hidden />
-            FAQ {f.position} · {f.question}
-          </summary>
-          <p>{f.answer}</p>
-        </details>
-      ))}
-      {reply.kind === "suggestions" && (
+      {intro && <strong>{visible.slice(0, intro.length)}</strong>}
+      <p>{visible.slice(intro.length)}</p>
+      {done &&
+        reply.sources.map((f) => (
+          <details key={f.id}>
+            <summary>
+              <ChevronRight size={15} aria-hidden />
+              FAQ {f.position} · {f.question}
+            </summary>
+            <p>{f.answer}</p>
+          </details>
+        ))}
+      {done && reply.kind === "suggestions" && (
         <a href="/dashboard/qa#exchange">Hỏi riêng Hội Sinh viên Trường</a>
       )}
     </div>
@@ -54,6 +87,7 @@ export function RagChatbot({ userId }: { userId: string | null }) {
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [balance, setBalance] = useState<Balance | null>();
+  const [typingId, setTypingId] = useState<string | null>(null);
   const [pending, setPending] = useState("");
   const [error, setError] = useState("");
   const launcher = useRef<HTMLButtonElement>(null);
@@ -146,7 +180,31 @@ export function RagChatbot({ userId }: { userId: string | null }) {
     setBalance(undefined);
     setOpen(true);
   }
+  useEffect(() => {
+    const container = log.current;
+    if (!open || !container || !typingId) return;
+    let follow = true;
+    function onScroll() {
+      if (container)
+        follow =
+          container.scrollHeight -
+            container.scrollTop -
+            container.clientHeight <
+          32;
+    }
+    const observer = new ResizeObserver(() => {
+      if (follow) container.scrollTop = container.scrollHeight;
+    });
+    for (const child of container.children) observer.observe(child);
+    container.addEventListener("scroll", onScroll);
+    return () => {
+      observer.disconnect();
+      container.removeEventListener("scroll", onScroll);
+    };
+  }, [open, typingId, pending, turns]);
+
   function close() {
+    setTypingId(null);
     setOpen(false);
     // On mobile the launcher is hidden until the dialog has closed.
     requestAnimationFrame(() =>
@@ -162,12 +220,20 @@ export function RagChatbot({ userId }: { userId: string | null }) {
     setQuestion("");
     requestId.current ??= crypto.randomUUID();
     const id = requestId.current;
+    const animate = !window.matchMedia("(prefers-reduced-motion: reduce)")
+      .matches;
+    setTypingId(animate ? id : null);
+    const started = performance.now();
     try {
       const reply = await mutation<ChatReply>("/qa/chat", {
         question: text,
         requestId: id,
       });
       const { kind, answer, sources } = reply;
+      // Give the search message time to finish even on a fast FAQ hit.
+      const delay = searchDuration + 100 - (performance.now() - started);
+      if (animate && delay > 0)
+        await new Promise((resolve) => setTimeout(resolve, delay));
       setTurns(
         saveTurn(historyKey, turns, {
           id,
@@ -181,6 +247,7 @@ export function RagChatbot({ userId }: { userId: string | null }) {
       }));
       requestId.current = null;
     } catch (e) {
+      setTypingId(null);
       if (e instanceof ApiError && e.status === 429) {
         setBalance((old) => ({ remaining: 0, day: old?.day ?? "" }));
         requestId.current = null;
@@ -284,13 +351,17 @@ export function RagChatbot({ userId }: { userId: string | null }) {
                 {turns.map((turn) => (
                   <div className={styles.turn} key={turn.id}>
                     <div className={styles.mine}>{turn.question}</div>
-                    <Reply reply={turn.reply} />
+                    <Reply reply={turn.reply} animate={typingId === turn.id} />
                   </div>
                 ))}
                 {pending && (
                   <>
                     <div className={styles.mine}>{pending}</div>
-                    <div className={styles.bubble}>Tớ đang tìm nè…</div>
+                    {typingId ? (
+                      <Searching />
+                    ) : (
+                      <div className={styles.bubble}>{searching}</div>
+                    )}
                   </>
                 )}
                 {error && !exhausted && (

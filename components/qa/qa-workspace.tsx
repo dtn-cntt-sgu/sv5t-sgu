@@ -120,7 +120,7 @@ export function QaWorkspace({ president = false }: { president?: boolean }) {
     <PortalShell
       portal={president ? "manager" : "student"}
       title="Hỏi đáp"
-      subtitle="LẮNG NGHE · GIẢI ĐÁP · ĐỒNG HÀNH"
+      subtitle="LẮNG NGHE - GIẢI ĐÁP - ĐỒNG HÀNH"
     >
       {error && (
         <p className="form-error" role="alert">
