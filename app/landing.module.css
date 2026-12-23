@@ -39,14 +39,13 @@
   font-family: "Segoe UI", "Inter", "Arial", sans-serif;
 }
 .desktopNav a,
-.loginLink,
 .managerLink {
   font-weight: 700;
   transition: color 0.15s ease;
   font-family: "Segoe UI", "Inter", "Arial", sans-serif;
 }
 .desktopNav a:hover,
-.navActions a:hover {
+.managerLink:hover {
   color: var(--accent);
 }
 .desktopNav .activeLink {
@@ -75,17 +74,56 @@
   width: 1px;
   background: #e7ebef;
 }
-.registerLink {
+.accountActions {
+  display: flex;
+  gap: 12px;
+}
+.accountActions a {
   display: inline-flex;
-  gap: 10px;
   align-items: center;
-  padding: 13px 20px;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 19px;
+  border: 1px solid transparent;
   border-radius: 12px;
-  background: #e6f1ff;
-  color: #066ce0;
   font-weight: 700;
-  font-size: 15px;
-  font-family: "Segoe UI", "Inter", "Arial", sans-serif;
+  transition: background-color 160ms, color 160ms, border-color 160ms,
+    box-shadow 160ms, transform 160ms;
+}
+.accountActions .loginLink {
+  color: #164ba9;
+  border-color: #a9c7f6;
+  background: #fff;
+}
+.accountActions .registerLink {
+  color: white;
+  background: #0969e3;
+  box-shadow: 0 4px 10px #0969e324;
+}
+.accountActions .loginLink:is(:hover, :focus-visible) {
+  background: #dfedff;
+  border-color: #2874e6;
+  color: #103e96;
+  box-shadow: 0 5px 12px #1357ba1c;
+}
+.accountActions .registerLink:is(:hover, :focus-visible) {
+  background: #1245b5;
+  box-shadow: 0 7px 16px #164ba94d;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .accountActions a:hover {
+    transform: translateY(-2px);
+  }
+}
+.accountActions a:active {
+  transform: translateY(0);
+  filter: brightness(0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .accountActions a {
+    transition: none;
+  }
 }
 .mobileMenu {
   display: none;
@@ -489,14 +527,14 @@
     min-height: 76px;
     gap: 12px;
   }
-  .navActions {
-    gap: 12px;
+  .accountActions {
+    gap: 8px;
+    font-size: 14px;
   }
-  .registerLink {
-    display: none;
-  }
-  .loginLink {
-    font-size: 13px;
+  .accountActions a {
+    min-height: 44px;
+    gap: 6px;
+    padding: 0 12px;
   }
   .hero {
     grid-template-columns: minmax(0, 1fr);
@@ -531,23 +569,28 @@
     font-size: 14px;
   }
 }
-@media (max-width: 380px) {
-  .navInner :global(.brand-copy strong) {
-    font-size: 13px;
-  }
-  .navInner :global(.brand-copy small) {
-    font-size: 8px;
-  }
-  .navInner :global(.brand-mark) {
-    width: 34px;
-    height: 36px;
-  }
+@media (max-width: 620px) {
   .navInner {
+    width: calc(100% - 20px);
     gap: 6px;
   }
-  .mobileMenu summary {
-    padding: 6px;
+  .navInner :global(.brand-copy) {
+    display: none;
   }
+  .mobileMenu summary {
+    padding: 11px;
+  }
+}
+@media (max-width: 415px) {
+  .accountActions a {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .accountActions svg {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
   .copy h1 {
     font-size: 37px;
   }
