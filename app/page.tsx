@@ -23,9 +23,9 @@ export default function HomePage() {
           {/* show current campaign */}
           {/* <CampaignAnnouncement /> */}
           <h1 id="guest-title">
-            Mỗi nỗ lực đều
+            Mỗi nỗ lực
             <br />
-            <span>xứng đáng</span>
+            đều <span>xứng đáng</span>
             <br />
             được ghi nhận.
           </h1>
