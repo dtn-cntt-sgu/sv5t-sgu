@@ -172,11 +172,6 @@ button { color: inherit; }
 .form-error, .form-message { margin: -5px 0 14px; padding: 10px 12px; color: #9d332d; border-radius: 9px; background: #fff0ee; font-size: 11px; line-height: 1.5; }
 .auth-switch { margin: 23px 0 0; color: var(--muted); text-align: center; font-size: 12px; }
 .security-note { color: #98a29f; text-align: center; font-size: 9px; }
-.recovery-page { min-height: 100vh; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 20%, #ecf5ec, transparent 35%), #f7f8f5; }
-.recovery-page > header { height: 80px; padding: 0 max(4vw, 30px); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.8); }
-.recovery-page > header > a { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
-.recovery-page > section { width: min(440px, calc(100% - 32px)); margin: auto; padding: 42px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
-.recovery-page > small { margin: 24px auto; color: #899590; font-size: 9px; }
 .auth-switch a { display: inline-flex; align-items: center; gap: 5px; }
 .register-page { min-height: 100vh; min-height: 100dvh; background: #f7f8f5; }
 .register-header { height: 80px; padding: 0 max(4vw, 30px); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: #fff; }

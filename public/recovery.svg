@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 370" fill="none">
+  <defs>
+    <linearGradient id="paper" x2=".3" y2="1">
+      <stop stop-color="white"/><stop offset="1" stop-color="#dbeaff"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".8" y2="1">
+      <stop stop-color="#e4f2ff"/><stop offset="1" stop-color="#8db6ff"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".6" y2="1">
+      <stop stop-color="#ffe796"/><stop offset="1" stop-color="#ff9a38"/>
+    </linearGradient>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="220%">
+      <feDropShadow dy="16" stdDeviation="14" flood-color="#061f77" flood-opacity=".36"/>
+    </filter>
+    <path id="star" d="M0-13Q1-1 12 0Q1 1 0 13Q-1 1-12 0Q-1-1 0-13" fill="white"/>
+  </defs>
+  <circle cx="265" cy="183" r="166" fill="#fff" opacity=".06"/>
+  <circle cx="265" cy="183" r="135" fill="#fff" opacity=".08"/>
+  <ellipse cx="265" cy="185" rx="240" ry="106" transform="rotate(-18 265 185)" stroke="#c8e6ff" opacity=".48" stroke-dasharray="5 7"/>
+  <use href="#star" x="101" y="107"/><use href="#star" x="443" y="197"/>
+  <use href="#star" x="183" y="324"/><use href="#star" x="335" y="37"/>
+  <circle cx="69" cy="239" r="6" fill="#ffc365"/><circle cx="412" cy="296" r="5" fill="#aedaff"/>
+  <g transform="rotate(-8 260 190)" filter="url(#shadow)">
+    <path d="M137 151L244 69Q259 58 274 69L382 151V275H137Z" fill="#729ef8"/>
+    <rect x="160" y="85" width="198" height="175" rx="15" fill="url(#paper)"/>
+    <path d="M198 121H258M198 144H315M198 167H288" stroke="#a5c3f8" stroke-width="9" stroke-linecap="round"/>
+    <path d="M137 151L259 235L382 151V276Q382 293 365 293H154Q137 293 137 276Z" fill="url(#fold)"/>
+    <path d="M141 287L244 211Q259 200 274 211L378 287Q374 293 365 293H154Q145 293 141 287Z" fill="url(#paper)"/>
+  </g>
+  <g transform="rotate(9 359 246)" filter="url(#shadow)">
+    <path d="M365 238V210A31 31 0 0 0 303 210V238" stroke="#fff4c9" stroke-width="15"/>
+    <rect x="279" y="220" width="110" height="86" rx="19" fill="#e27e24"/>
+    <rect x="279" y="216" width="110" height="85" rx="19" fill="url(#gold)"/>
+    <circle cx="334" cy="251" r="11" fill="#25417f"/>
+    <path d="M334 254V271" stroke="#25417f" stroke-width="11" stroke-linecap="round"/>
+  </g>
+  <path d="M390 81L469 49L437 119L424 92Z" fill="#fff"/>
+  <path d="M424 92L469 49L415 88L411 106Z" fill="#accaff"/>
+</svg>

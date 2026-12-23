@@ -5,6 +5,13 @@ import { isAuthError } from "@supabase/supabase-js";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  KeyRound,
+  ShieldCheck,
+  Check,
+  MailCheck,
   CheckCircle2,
   LoaderCircle,
   LockKeyhole,
@@ -12,6 +19,8 @@ import {
 } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { createClient } from "@/lib/supabase/client";
+
+import "./password-recovery.css";
 
 type RecoveryMessage = { success: boolean; text: string };
 
@@ -43,7 +52,7 @@ export function ForgotPassword({
       if (error) throw error;
       setMessage({
         success: true,
-        text: "Đã tiếp nhận yêu cầu. Nếu email đã đăng ký, hãy kiểm tra hộp thư và thư rác. Mở liên kết trên trình duyệt này.",
+        text: "Đã tiếp nhận yêu cầu. Nếu email đã đăng ký, hãy kiểm tra cả thư mục thư rác.",
       });
     } catch (error) {
       const status = isAuthError(error) ? error.status : undefined;
@@ -60,24 +69,27 @@ export function ForgotPassword({
   }
 
   return (
-    <RecoveryShell>
+    <RecoveryShell step={message?.success ? 2 : 1}>
       <form className="auth-form" onSubmit={submit}>
         <div className="auth-heading">
-          <span className="portal-badge portal-student">
-            <Mail size={14} /> Khôi phục tài khoản
-          </span>
-          <h1>Quên mật khẩu?</h1>
+          <div className="recovery-icon">
+            {message?.success ? <MailCheck /> : <Mail />}
+          </div>
+          <h1>{message?.success ? "Kiểm tra email" : "Quên mật khẩu?"}</h1>
           <p>
-            Nhập email đã đăng ký. Bạn sẽ nhận được liên kết khôi phục qua
-            email.
+            {message?.success
+              ? "Mở liên kết trong email trên trình duyệt này để đặt mật khẩu mới."
+              : "Nhập địa chỉ email đã đăng ký để nhận liên kết đặt lại mật khẩu."}
           </p>
         </div>
         <label>
-          <span>Email</span>
+          <span>Địa chỉ email</span>
           <div className="input-wrap">
             <Mail size={18} />
             <input
               name="email"
+              readOnly={pending}
+              onChange={() => setMessage(undefined)}
               type="email"
               autoComplete="email"
               required
@@ -103,7 +115,10 @@ export function ForgotPassword({
               <LoaderCircle className="spin" size={18} /> Đang gửi
             </>
           ) : (
-            "Gửi hướng dẫn"
+            <>
+              {message?.success ? "Gửi lại hướng dẫn" : "Gửi hướng dẫn"}{" "}
+              <ArrowRight size={19} />
+            </>
           )}
         </button>
         <p className="auth-switch">
@@ -160,44 +175,34 @@ export function ResetPassword() {
     }
   }
 
+  if (message?.success)
+    return (
+      <RecoveryShell step={3}>
+        <div className="auth-heading" role="status">
+          <div className="recovery-icon">
+            <CheckCircle2 />
+          </div>
+          <h1>Đã đổi mật khẩu</h1>
+          <p>Bạn có thể đăng nhập bằng mật khẩu mới.</p>
+        </div>
+        <Link className="button button-primary button-full" href="/login">
+          Đăng nhập ngay <ArrowRight size={19} />
+        </Link>
+      </RecoveryShell>
+    );
+
   return (
-    <RecoveryShell>
+    <RecoveryShell step={3}>
       <form className="auth-form" onSubmit={submit}>
         <div className="auth-heading">
-          <span className="portal-badge portal-student">
-            <LockKeyhole size={14} /> Mật khẩu mới
-          </span>
+          <div className="recovery-icon">
+            <KeyRound />
+          </div>
           <h1>Đặt lại mật khẩu</h1>
-          <p>Dùng tối thiểu 10 ký tự và không sử dụng lại mật khẩu cũ.</p>
+          <p>Dùng từ 10 đến 72 ký tự và chọn mật khẩu khác mật khẩu cũ.</p>
         </div>
-        <label>
-          <span>Mật khẩu mới</span>
-          <div className="input-wrap">
-            <LockKeyhole size={18} />
-            <input
-              name="password"
-              type="password"
-              minLength={10}
-              maxLength={72}
-              autoComplete="new-password"
-              required
-            />
-          </div>
-        </label>
-        <label>
-          <span>Nhập lại mật khẩu</span>
-          <div className="input-wrap">
-            <LockKeyhole size={18} />
-            <input
-              name="confirmPassword"
-              type="password"
-              minLength={10}
-              maxLength={72}
-              autoComplete="new-password"
-              required
-            />
-          </div>
-        </label>
+        <PasswordField name="password" label="Mật khẩu mới" />
+        <PasswordField name="confirmPassword" label="Nhập lại mật khẩu" />
         {message && (
           <p
             className={`form-message ${message.success ? "success" : "error"}`}
@@ -219,29 +224,86 @@ export function ResetPassword() {
             "Lưu mật khẩu mới"
           )}
         </button>
-        {message?.success && (
-          <p className="auth-switch">
-            <Link href="/login">Đăng nhập ngay</Link>
-          </p>
-        )}
+        <p className="auth-switch">
+          <Link href="/forgot-password">
+            <ArrowLeft size={16} /> Yêu cầu liên kết mới
+          </Link>
+        </p>
       </form>
     </RecoveryShell>
   );
 }
 
-function RecoveryShell({ children }: { children: React.ReactNode }) {
+function PasswordField({ name, label }: { name: string; label: string }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="recovery-field">
+      <label htmlFor={name}>{label}</label>
+      <div className="input-wrap">
+        <LockKeyhole size={18} />
+        <input
+          id={name}
+          name={name}
+          type={visible ? "text" : "password"}
+          minLength={10}
+          maxLength={72}
+          autoComplete="new-password"
+          required
+        />
+        <button
+          type="button"
+          aria-label={`${visible ? "Ẩn" : "Hiện"} ${label.toLowerCase()}`}
+          onClick={() => setVisible(!visible)}
+        >
+          {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function RecoveryShell({
+  children,
+  step,
+}: {
+  children: React.ReactNode;
+  step: 1 | 2 | 3;
+}) {
   return (
     <main className="recovery-page">
-      <header>
+      <aside>
         <Brand />
-        <Link href="/">
-          <ArrowLeft size={15} /> Trang chủ
+        <div className="recovery-guide">
+          <div className="recovery-art" aria-hidden="true" />
+          <h2>Khôi phục tài khoản</h2>
+          <ol aria-label="Các bước khôi phục">
+            {["Nhập email", "Kiểm tra email", "Đặt mật khẩu"].map(
+              (label, i) => (
+                <li
+                  key={label}
+                  aria-current={step === i + 1 ? "step" : undefined}
+                  className={i < step ? "active" : undefined}
+                >
+                  <span>{i + 1 < step ? <Check size={18} /> : i + 1}</span>
+                  {label}
+                </li>
+              ),
+            )}
+          </ol>
+        </div>
+      </aside>
+      <section>
+        <Link className="back-link" href="/">
+          <ArrowLeft size={16} /> Trang chủ
         </Link>
-      </header>
-      <section>{children}</section>
-      <small>
-        Liên kết khôi phục có thời hạn và chỉ nên mở trên thiết bị của bạn.
-      </small>
+        <div className="recovery-content">
+          {children}
+          <p className="recovery-note">
+            <ShieldCheck size={20} />
+            Không chia sẻ liên kết khôi phục với bất kỳ ai.
+          </p>
+        </div>
+      </section>
     </main>
   );
 }

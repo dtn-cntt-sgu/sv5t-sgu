@@ -766,18 +766,6 @@
   grid-template-columns: 390px 1fr;
   gap: 84px;
 }
-.recovery-page {
-  min-height: calc(100vh - 16px);
-  margin: 8px;
-  gap: 8px;
-  border-radius: 14px;
-  background: #eef2f0;
-}
-.recovery-page > header {
-  border: 1px solid #e1e8e3;
-  border-radius: 14px;
-  box-shadow: 0 4px 18px rgba(25, 54, 45, 0.035);
-}
 .register-intro h1 {
   font-size: clamp(36px, 3.5vw, 46px);
   line-height: 1.2;

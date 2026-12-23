@@ -20,7 +20,7 @@ test("recovery reports rejected requests and clears stale results", async ({
   );
   await page.goto("/forgot-password");
   await page.getByRole("textbox").fill("student@example.org");
-  const submit = page.getByRole("button", { name: "Gửi hướng dẫn" });
+  const submit = page.locator("form button");
   await submit.click();
   await expect(page.locator("form").getByRole("alert")).toContainText(
     "Không thể gửi",
@@ -47,4 +47,23 @@ test("an invalid recovery callback offers a new link", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Gửi hướng dẫn" }),
   ).toBeVisible();
+});
+
+test("mobile recovery fits the screen and passwords can be revealed independently", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const path of ["/forgot-password", "/reset-password"]) {
+    await page.goto(path);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(360);
+    await expect(page.locator("form .button-full")).toBeInViewport();
+  }
+  await page.getByRole("button", { name: "Hiện mật khẩu mới" }).click();
+  await expect(page.locator("#password")).toHaveAttribute("type", "text");
+  await expect(page.locator("#confirmPassword")).toHaveAttribute(
+    "type",
+    "password",
+  );
 });
