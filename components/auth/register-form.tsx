@@ -10,13 +10,16 @@ import {
 import Link from "next/link";
 import { isFacultyCatalog, type Faculty } from "@/lib/domain/faculty-catalog";
 import {
-  ArrowLeft,
+  Mail,
+  MailCheck,
+  Check,
   ArrowRight,
   CheckCircle2,
   LoaderCircle,
-  UserRoundPlus,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
+
+import "./register-form.css";
 
 const MAX_PASSWORD_LENGTH = 21;
 
@@ -33,6 +36,8 @@ export function RegisterForm({
   const [attempt, setAttempt] = useState(0);
   const [majorId, setMajorId] = useState("");
   const [facultyId, setFacultyId] = useState("");
+  const [email, setEmail] = useState("");
+  const [confirmationEmail, setConfirmationEmail] = useState("");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{
     type: "error" | "success";
@@ -151,13 +156,16 @@ export function RegisterForm({
           requestId ? `${message} (Mã yêu cầu: ${requestId})` : message,
         );
       }
+      if (result.data.emailConfirmationRequired)
+        setConfirmationEmail(String(form.get("email")));
       setMessage({
         type: "success",
         text: result.data.emailConfirmationRequired
-          ? "Đăng ký thành công. Hãy kiểm tra email để xác nhận tài khoản (vui lòng kiểm tra cả Thư rác/Spam,...)."
+          ? "Mở liên kết xác nhận trong email gửi đến"
           : "Đăng ký thành công. Bạn có thể đăng nhập ngay.",
       });
       formElement.reset();
+      setEmail("");
       setFacultyId("");
       setMajorId("");
     } catch (error) {
@@ -173,217 +181,249 @@ export function RegisterForm({
 
   return (
     <main className="register-page">
-      <header className="register-header">
+      <aside className="register-intro">
         <Brand />
-        <Link className="register-login-link" href="/login">
-          Đã có tài khoản? <strong>Đăng nhập</strong>
-        </Link>
-      </header>
-      <section className="register-layout">
-        <aside className="register-intro">
-          <Link className="back-link" href="/">
-            <ArrowLeft size={16} /> Trang chủ
-          </Link>
-          <span className="portal-badge portal-student">
-            <UserRoundPlus size={14} /> Tạo tài khoản
-          </span>
+        <div className="signup-guide">
+          <div className="signup-art" aria-hidden="true" />
           <h1>
-            <span>Bắt đầu hành trình</span>
-            <span>Sinh viên 5 Tốt.</span>
+            Bắt đầu hành trình <span>Sinh viên 5 Tốt</span>
           </h1>
-          <p>
-            Thông tin chính xác giúp Liên chi Hội khoa xác minh hồ sơ nhanh hơn.
-          </p>
-          <ol>
-            <li className="active">
-              <span>1</span>
-              <div>
-                <strong>Thông tin sinh viên</strong>
-                <small>Danh tính và đơn vị học tập</small>
-              </div>
-            </li>
-            <li>
-              <span>2</span>
-              <div>
-                <strong>Xác thực email</strong>
-                <small>Bảo vệ quyền truy cập tài khoản</small>
-              </div>
-            </li>
-            <li>
-              <span>3</span>
-              <div>
-                <strong>Tạo hồ sơ</strong>
-                <small>Chọn loại hồ sơ và tải minh chứng</small>
-              </div>
-            </li>
-          </ol>
-        </aside>
-        <form className="register-form" onSubmit={submit}>
-          <div className="form-title">
-            <span>Bước 1/3</span>
-            <h2>Thông tin của bạn</h2>
-            <p>Các trường có dấu * là bắt buộc.</p>
-          </div>
-          <div className="form-grid">
-            <label>
-              <span>Mã số sinh viên *</span>
-              <input
-                name="mssv"
-                required
-                minLength={5}
-                maxLength={20}
-                placeholder="VD: 3124410001"
-              />
-            </label>
-            <label>
-              <span>Họ và tên *</span>
-              <input
-                name="fullName"
-                required
-                minLength={2}
-                maxLength={100}
-                placeholder="Nguyễn Văn An"
-              />
-            </label>
-            <label>
-              <span>
-                Email *{" "}
-                <strong style={{ color: "#c62828" }}>
-                  (kiểm tra kĩ email)
-                </strong>
-              </span>
-              <input
-                name="email"
-                type="email"
-                required
-                placeholder="ten@gmail.com"
-              />
-            </label>
-            <label>
-              <span>Khoa *</span>
-              <select
-                name="facultyId"
-                required
-                value={facultyId}
-                disabled={catalogLoading || !faculties.length}
-                onChange={(event) => {
-                  setFacultyId(event.target.value);
-                  setMajorId("");
-                }}
-              >
-                <option value="">
-                  {catalogLoading ? "Đang tải danh sách khoa…" : "Chọn khoa"}
-                </option>
-                {faculties.map((faculty) => (
-                  <option
-                    key={faculty.id}
-                    value={faculty.id}
-                    disabled={!faculty.id}
+          <ol aria-label="Các bước đăng ký">
+            {["Thông tin sinh viên", "Xác thực email", "Tạo hồ sơ"].map(
+              (title, index) => {
+                const step =
+                  message?.type !== "success" ? 0 : confirmationEmail ? 1 : 2;
+                return (
+                  <li
+                    key={title}
+                    aria-current={index === step ? "step" : undefined}
                   >
-                    {faculty.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span>Ngành *</span>
-              <select
-                name="majorId"
-                value={majorId}
-                onChange={(event) => setMajorId(event.target.value)}
-                required
-                disabled={!majors.length}
-              >
-                <option value="">Chọn ngành</option>
-                {majors.map((major) => (
-                  <option key={major.id} value={major.id}>
-                    {major.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span>Lớp *</span>
-              <input
-                name="className"
-                required
-                minLength={2}
-                maxLength={50}
-                placeholder="VD: DCT1241"
-              />
-            </label>
-            <label>
-              <span>Mật khẩu *</span>
-              <input
-                name="password"
-                type="password"
-                required
-                minLength={10}
-                maxLength={MAX_PASSWORD_LENGTH}
-                autoComplete="new-password"
-                placeholder="Tối thiểu 10 ký tự"
-              />
-            </label>
-            <label>
-              <span>Nhập lại mật khẩu *</span>
-              <input
-                name="confirmPassword"
-                type="password"
-                required
-                minLength={10}
-                maxLength={MAX_PASSWORD_LENGTH}
-                autoComplete="new-password"
-                placeholder="Nhập lại mật khẩu"
-              />
-            </label>
-          </div>
-          <label className="checkbox consent">
-            <input type="checkbox" required />
-            <span>
-              Tôi xác nhận thông tin trên là chính xác và đồng ý với quy định xử
-              lý dữ liệu của chương trình.
-            </span>
-          </label>
-          {message && (
-            <p className={`form-message ${message.type}`} role="status">
-              {message.type === "success" && <CheckCircle2 size={17} />}
-              {message.text}
-            </p>
-          )}
-          <button
-            className="button button-primary register-submit"
-            disabled={pending || catalogLoading || !facultyId || !majorId}
-          >
-            {pending ? (
-              <>
-                <LoaderCircle className="spin" size={18} /> Đang tạo tài khoản
-              </>
-            ) : (
-              <>
-                Tiếp tục <ArrowRight size={18} />
-              </>
+                    <span>
+                      {index < step ? <Check size={18} /> : index + 1}
+                    </span>
+                    {title}
+                  </li>
+                );
+              },
             )}
-          </button>
-          {catalogError && (
-            <div className="form-message error" role="alert">
-              <p>{catalogError}</p>
-              <button
-                type="button"
-                className="button button-outline"
-                onClick={retryCatalog}
-                disabled={catalogLoading}
-              >
-                Thử tải lại danh sách
-              </button>
-            </div>
-          )}
-          {facultyId && !majors.length && (
-            <p role="status">
-              Khoa này chưa có ngành để đăng ký. Vui lòng liên hệ quản trị viên
-              cập nhật danh mục.
+          </ol>
+        </div>
+      </aside>
+      <section className="signup-panel">
+        <div className="signup-login">
+          <span>Đã có tài khoản?</span> <Link href="/login">Đăng nhập</Link>
+        </div>
+        {message?.type === "success" ? (
+          <div className="signup-complete" role="status">
+            {confirmationEmail ? (
+              <MailCheck size={48} />
+            ) : (
+              <CheckCircle2 size={48} />
+            )}
+            <h2>
+              {confirmationEmail ? "Kiểm tra email" : "Tài khoản đã sẵn sàng"}
+            </h2>
+            <p>
+              {message.text} <strong>{confirmationEmail}</strong>
             </p>
-          )}
-        </form>
+            {confirmationEmail && (
+              <p>Nếu chưa thấy thư, hãy kiểm tra thư mục thư rác.</p>
+            )}
+            <Link className="button button-primary" href="/login">
+              Đến trang đăng nhập <ArrowRight size={18} />
+            </Link>
+          </div>
+        ) : (
+          <form className="register-form" onSubmit={submit}>
+            <div className="form-title">
+              <h2>Tạo tài khoản sinh viên</h2>
+              <p>Điền đầy đủ thông tin theo hồ sơ sinh viên của bạn.</p>
+            </div>
+            <div className="form-grid">
+              <div className="signup-email">
+                <label htmlFor="signup-email">
+                  <Mail size={20} /> Email nhận liên kết xác thực
+                </label>
+                <input
+                  id="signup-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  required
+                  placeholder="ten@gmail.com"
+                  aria-describedby="email-hint"
+                  value={email}
+                  readOnly={pending}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+                <small id="email-hint">
+                  <b>Kiểm tra kỹ email.</b> Bạn sẽ dùng địa chỉ này để xác thực
+                  tài khoản và đặt lại mật khẩu.
+                </small>
+              </div>
+              <label>
+                <span>Mã số sinh viên</span>
+                <input
+                  name="mssv"
+                  required
+                  minLength={5}
+                  maxLength={20}
+                  placeholder="VD: 3124410001"
+                />
+              </label>
+              <label>
+                <span>Họ và tên</span>
+                <input
+                  name="fullName"
+                  required
+                  minLength={2}
+                  maxLength={100}
+                  placeholder="Nguyễn Văn An"
+                />
+              </label>
+              <div className="signup-study">
+                <label>
+                  <span>Khoa</span>
+                  <select
+                    name="facultyId"
+                    required
+                    value={facultyId}
+                    disabled={catalogLoading || !faculties.length}
+                    onChange={(event) => {
+                      setFacultyId(event.target.value);
+                      setMajorId("");
+                    }}
+                  >
+                    <option value="">
+                      {catalogLoading
+                        ? "Đang tải danh sách khoa…"
+                        : "Chọn khoa"}
+                    </option>
+                    {faculties.map((faculty) => (
+                      <option
+                        key={faculty.id}
+                        value={faculty.id}
+                        disabled={!faculty.id}
+                      >
+                        {faculty.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <span>Ngành</span>
+                  <select
+                    name="majorId"
+                    value={majorId}
+                    onChange={(event) => setMajorId(event.target.value)}
+                    required
+                    disabled={!majors.length}
+                  >
+                    <option value="">Chọn ngành</option>
+                    {majors.map((major) => (
+                      <option key={major.id} value={major.id}>
+                        {major.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <span>Lớp</span>
+                  <input
+                    name="className"
+                    required
+                    minLength={2}
+                    maxLength={50}
+                    placeholder="VD: DCT1241"
+                  />
+                </label>
+              </div>
+              <label>
+                <span>Mật khẩu</span>
+                <input
+                  name="password"
+                  type="password"
+                  required
+                  minLength={10}
+                  maxLength={MAX_PASSWORD_LENGTH}
+                  autoComplete="new-password"
+                  placeholder="10–21 ký tự"
+                />
+              </label>
+              <label>
+                <span>Nhập lại mật khẩu</span>
+                <input
+                  name="confirmPassword"
+                  type="password"
+                  required
+                  minLength={10}
+                  maxLength={MAX_PASSWORD_LENGTH}
+                  autoComplete="new-password"
+                  placeholder="Nhập lại mật khẩu"
+                />
+              </label>
+            </div>
+            {email && (
+              <p className="signup-review">
+                Gửi liên kết xác thực đến <strong>{email}</strong>{" "}
+                <button
+                  type="button"
+                  onClick={() =>
+                    document.getElementById("signup-email")?.focus()
+                  }
+                >
+                  Sửa
+                </button>
+              </p>
+            )}
+            <label className="checkbox consent">
+              <input type="checkbox" required />
+              <span>
+                Tôi xác nhận thông tin trên là chính xác và đồng ý với quy định
+                xử lý dữ liệu của chương trình.
+              </span>
+            </label>
+            {message && (
+              <p className="form-message error" role="alert">
+                {message.text}
+              </p>
+            )}
+            <button
+              className="button button-primary register-submit"
+              disabled={pending || catalogLoading || !facultyId || !majorId}
+            >
+              {pending ? (
+                <>
+                  <LoaderCircle className="spin" size={18} /> Đang tạo tài khoản
+                </>
+              ) : (
+                <>
+                  Tạo tài khoản <ArrowRight size={18} />
+                </>
+              )}
+            </button>
+            {catalogError && (
+              <div className="form-message error" role="alert">
+                <p>{catalogError}</p>
+                <button
+                  type="button"
+                  className="button button-outline"
+                  onClick={retryCatalog}
+                  disabled={catalogLoading}
+                >
+                  Thử tải lại danh sách
+                </button>
+              </div>
+            )}
+            {facultyId && !majors.length && (
+              <p role="status">
+                Khoa này chưa có ngành để đăng ký. Vui lòng liên hệ quản trị
+                viên cập nhật danh mục.
+              </p>
+            )}
+          </form>
+        )}
       </section>
     </main>
   );

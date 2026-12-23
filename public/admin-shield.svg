@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 310" fill="none">
+  <defs>
+    <linearGradient id="card" x2=".35" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#c5beff"/></linearGradient>
+    <linearGradient id="gold" x2=".45" y2="1"><stop stop-color="#ffed98"/><stop offset="1" stop-color="#ff9b30"/></linearGradient>
+    <filter id="depth" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dy="12" stdDeviation="12" flood-color="#0c082d" flood-opacity=".32"/></filter>
+    <path id="spark" d="M0-13Q1-1 12 0Q1 1 0 13Q-1 1-12 0Q-1-1 0-13" fill="white"/>
+  </defs>
+  <circle cx="240" cy="155" r="149" fill="white" opacity=".06"/>
+  <circle cx="240" cy="155" r="121" fill="white" opacity=".08"/>
+  <ellipse cx="240" cy="155" rx="219" ry="90" transform="rotate(-20 240 155)" stroke="#d4cdff" stroke-dasharray="5 7" opacity=".65"/>
+  <use href="#spark" x="85" y="99"/><use href="#spark" x="288" y="29"/><use href="#spark" x="398" y="160"/>
+  <circle cx="64" cy="217" r="6" fill="#ffd77b"/><circle cx="176" cy="277" r="5" fill="#accaff"/>
+  <g filter="url(#depth)">
+    <path d="M240 39Q292 74 347 76V145Q347 231 240 281Q133 231 133 145V76Q188 74 240 39" fill="#958bec"/>
+    <path d="M240 31Q292 66 347 68V137Q347 223 240 273Q133 223 133 137V68Q188 66 240 31" fill="url(#card)"/>
+    <path d="M240 55Q284 82 326 86V138Q326 211 240 249Q154 211 154 138V86Q196 82 240 55" fill="#6056cf"/>
+    <path d="M240 55Q284 82 326 86V138Q326 211 240 249Z" fill="#4a42ae"/>
+    <path d="M211 147V123A29 29 0 0 1 269 123V147" stroke="#fff2d6" stroke-width="14"/>
+    <rect x="188" y="133" width="104" height="74" rx="16" fill="#dd802a"/>
+    <rect x="188" y="129" width="104" height="74" rx="16" fill="url(#gold)"/>
+    <circle cx="240" cy="159" r="11" fill="#353265"/>
+    <path d="M240 163V180" stroke="#353265" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>

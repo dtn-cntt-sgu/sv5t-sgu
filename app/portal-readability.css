@@ -630,35 +630,15 @@
 /* Use the bundled, complete Vietnamese font for every auth display text. */
 .auth-aside h2,
 .auth-heading h1,
-.auth-quote,
 .register-intro h1,
 .register-form .form-title h2 {
   font-family: var(--font-lora), "Times New Roman", serif;
-}
-.auth-page {
-  min-height: calc(100vh - 16px);
-  margin: 8px;
-  gap: 8px;
-  grid-template-columns: minmax(500px, 47%) minmax(0, 1fr);
-  background: #eef2f0;
 }
 .register-page {
   min-height: calc(100vh - 16px);
   margin: 8px;
   padding: 0;
   background: #eef2f0;
-}
-.auth-aside,
-.auth-panel {
-  border: 1px solid #e1e8e3;
-  border-radius: 14px;
-  box-shadow: 0 4px 18px rgba(25, 54, 45, 0.035);
-}
-.auth-aside {
-  overflow: hidden;
-}
-.auth-panel {
-  min-height: calc(100vh - 16px);
 }
 .auth-page .brand-copy strong,
 .register-page .brand-copy strong {
@@ -667,24 +647,6 @@
 .auth-page .brand-copy small,
 .register-page .brand-copy small {
   font-size: 11px;
-}
-.auth-aside h2 {
-  font-size: clamp(40px, 4vw, 60px);
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-}
-.auth-aside-copy {
-  max-width: 100%;
-}
-.auth-aside h2 span {
-  display: block;
-  white-space: normal;
-}
-.auth-panel {
-  padding: 48px 7vw;
-}
-.auth-form-wrap {
-  width: min(500px, 100%);
 }
 .auth-heading {
   margin-bottom: 38px;
@@ -830,9 +792,6 @@
   font-size: 13px;
 }
 @media (max-width: 700px) {
-  .auth-panel {
-    padding: 28px 22px;
-  }
   .auth-heading h1 {
     font-size: 36px;
   }
@@ -884,28 +843,9 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
-
-  .auth-page {
-    width: calc(100% - 16px);
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .auth-panel {
-    width: 100%;
-    min-width: 0;
-  }
 }
 
 @media (max-width: 700px) {
-  .auth-panel {
-    padding: 24px 16px 20px;
-  }
-
-  .auth-form-wrap {
-    width: 100%;
-    min-width: 0;
-  }
-
   .auth-heading {
     margin-bottom: 25px;
   }

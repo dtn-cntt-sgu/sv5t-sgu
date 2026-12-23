@@ -1,63 +1,55 @@
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { LoginForm } from "@/components/auth/login-form";
+import "./login.css";
 
-export function AuthShell({
-  portal,
-}: {
-  portal: "student" | "manager" | "admin";
-}) {
+const portals = {
+  student: {
+    heading: "Hành trình",
+    highlight: "Sinh viên 5 Tốt",
+    description:
+      "Hoàn thiện hồ sơ, theo dõi tiến độ và nhận phản hồi cho từng minh chứng.",
+  },
+  manager: {
+    heading: "Xét duyệt chính xác",
+    highlight: "Phản hồi minh bạch",
+    description:
+      "Kiểm tra minh chứng, gửi phản hồi và theo dõi tiến độ xét duyệt của đơn vị.",
+  },
+  admin: {
+    heading: "Quản lý tập trung",
+    highlight: "Phân quyền rõ ràng",
+    description:
+      "Quản lý tài khoản, thiết lập đợt xét duyệt và theo dõi hoạt động của hệ thống.",
+  },
+};
+
+export function AuthShell({ portal }: { portal: keyof typeof portals }) {
+  const { heading, highlight, description } = portals[portal];
   return (
     <main className={`auth-page auth-page-${portal}`}>
-      <section className="auth-aside">
+      <aside className="auth-aside">
         <Brand />
         <div className="auth-aside-copy">
-          <span className="eyebrow light">
-            <span /> Không gian số của sinh viên SGU
-          </span>
+          <div className="login-art" aria-hidden="true" />
           <h2>
-            {portal === "student" ? (
-              <>
-                <span>&quot;Một hành trình tốt,</span>
-                <span>bắt đầu từ hôm nay.&quot;</span>
-              </>
-            ) : (
-              <>
-                <span>Xét duyệt chính xác.</span>
-                <span>Phản hồi minh bạch.</span>
-              </>
-            )}
+            {heading} <span>{highlight}</span>
           </h2>
-          <p>
-            {portal === "student"
-              ? "Lưu tiến độ, nhận phản hồi theo từng minh chứng và chủ động hoàn thiện hồ sơ."
-              : "Một quy trình thống nhất giúp Hội Sinh viên theo dõi, xét duyệt và báo cáo hiệu quả."}
-          </p>
-          <div className="auth-benefits">
-            <span>
-              <CheckCircle2 size={18} /> Theo dõi trạng thái theo thời gian thực
-            </span>
-            <span>
-              <ShieldCheck size={18} /> File riêng tư, truy cập bằng liên kết
-              ngắn hạn
-            </span>
-          </div>
+          <p>{description}</p>
         </div>
-        <p className="auth-quote">
-          “Tuổi trẻ SGU — Tiên phong, bản lĩnh, hội nhập.”
-        </p>
-      </section>
+      </aside>
       <section className="auth-panel">
         <Link className="back-link" href="/">
-          <ArrowLeft size={16} /> Về trang chủ
+          <ArrowLeft size={16} /> Trang chủ
         </Link>
         <div className="auth-form-wrap">
           <LoginForm portal={portal} />
+          <p className="login-note">
+            <ShieldCheck size={20} />
+            Không chia sẻ thông tin đăng nhập với bất kỳ ai.
+          </p>
         </div>
-        <small className="security-note">
-          Kết nối được mã hóa - Không chia sẻ thông tin đăng nhập
-        </small>
       </section>
     </main>
   );

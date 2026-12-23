@@ -903,39 +903,6 @@ body:has(.portal-admin) {
 .portal.portal-admin {
   flex: 1 0 auto;
 }
-/* Matching admin sign-in, with existing authentication flow preserved. */
-.auth-page-admin {
-  background: #f8f9fc;
-}
-.auth-page-admin .auth-aside {
-  background: #20223e;
-  border-radius: 0 24px 24px 0;
-  box-shadow: none;
-}
-.auth-page-admin .auth-aside h2 {
-  font-family: inherit;
-  font-size: clamp(30px, 3vw, 48px);
-  line-height: 1.3;
-  letter-spacing: -0.035em;
-}
-.auth-page-admin .auth-panel {
-  background: #f8f9fc;
-}
-.auth-page-admin .auth-form-wrap {
-  padding: 34px;
-  border: 1px solid #e5e8ef;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 12px 40px #23304f05;
-}
-.auth-page-admin .button-primary {
-  background: #5146cf;
-  box-shadow: none;
-  border-radius: 8px;
-}
-.auth-page-admin input {
-  border-radius: 8px;
-}
 @media (min-width: 1600px) {
   .portal.portal-admin .portal-content {
     padding-left: 48px;
@@ -1068,9 +1035,6 @@ body:has(.portal-admin) {
   }
   .portal.portal-admin .campaign-row {
     flex-wrap: wrap;
-  }
-  .auth-page-admin .auth-form-wrap {
-    padding: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

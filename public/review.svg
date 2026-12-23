@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 310" fill="none">
+  <defs>
+    <linearGradient id="card" x2=".35" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#d7eaff"/></linearGradient>
+    <linearGradient id="gold" x2=".45" y2="1"><stop stop-color="#ffed98"/><stop offset="1" stop-color="#ff9b30"/></linearGradient>
+    <filter id="depth" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dy="12" stdDeviation="12" flood-color="#083644" flood-opacity=".32"/></filter>
+    <path id="spark" d="M0-13Q1-1 12 0Q1 1 0 13Q-1 1-12 0Q-1-1 0-13" fill="white"/>
+  </defs>
+  <circle cx="240" cy="155" r="149" fill="white" opacity=".06"/>
+  <circle cx="240" cy="155" r="121" fill="white" opacity=".08"/>
+  <ellipse cx="240" cy="155" rx="219" ry="90" transform="rotate(-20 240 155)" stroke="#9fffe9" stroke-dasharray="5 7" opacity=".65"/>
+  <use href="#spark" x="85" y="99"/><use href="#spark" x="288" y="29"/><use href="#spark" x="398" y="160"/>
+  <circle cx="64" cy="217" r="6" fill="#ffd77b"/><circle cx="176" cy="277" r="5" fill="#accaff"/>
+  <g transform="rotate(-9 235 150)" filter="url(#depth)">
+    <rect x="146" y="48" width="183" height="220" rx="20" fill="#65c7c3"/>
+    <rect x="146" y="40" width="183" height="220" rx="20" fill="#a1ece4"/>
+    <rect x="158" y="53" width="159" height="194" rx="12" fill="#f6fffe"/>
+    <rect x="194" y="34" width="88" height="34" rx="10" fill="url(#gold)"/>
+    <path d="M177 108l7 7 14-16M177 150l7 7 14-16M177 192l7 7 14-16" stroke="#1aa79d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M218 108h74M218 150h60M218 192h46" stroke="#99d8d6" stroke-linecap="round" stroke-width="10"/>
+  </g>
+  <g filter="url(#depth)">
+    <circle cx="319" cy="203" r="55" fill="#e99224"/>
+    <circle cx="319" cy="198" r="55" fill="url(#gold)"/>
+    <path d="M296 198l16 16 31-34" stroke="white" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

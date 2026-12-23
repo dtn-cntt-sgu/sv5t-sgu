@@ -4,6 +4,9 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  GraduationCap,
+  ClipboardCheck,
+  ShieldCheck,
   Eye,
   EyeOff,
   LoaderCircle,
@@ -15,16 +18,22 @@ type Portal = "student" | "manager" | "admin";
 
 const copy = {
   student: {
+    label: "Sinh viên",
+    icon: GraduationCap,
     title: "Chào mừng trở lại",
     description: "Tiếp tục hành trình Sinh viên 5 Tốt.",
     identifier: "MSSV hoặc email",
   },
   manager: {
+    label: "Quản lý",
+    icon: ClipboardCheck,
     title: "Cổng xét duyệt",
     description: "Dành cho Liên chi Hội trưởng và Hội Sinh viên trường.",
     identifier: "Email quản lý",
   },
   admin: {
+    label: "Quản trị viên",
+    icon: ShieldCheck,
     title: "Quản trị hệ thống",
     description: "Khu vực bảo mật dành cho quản trị viên.",
     identifier: "Email quản trị",
@@ -32,6 +41,13 @@ const copy = {
 };
 
 export function LoginForm({ portal }: { portal: Portal }) {
+  const {
+    icon: PortalIcon,
+    label,
+    title,
+    description,
+    identifier,
+  } = copy[portal];
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -66,37 +82,40 @@ export function LoginForm({ portal }: { portal: Portal }) {
   return (
     <form className="auth-form" onSubmit={submit}>
       <div className="auth-heading">
-        <span className={`portal-badge portal-${portal}`}>
-          {portal === "student"
-            ? "Sinh viên"
-            : portal === "manager"
-              ? "Quản lý"
-              : "Admin"}
+        <span className="login-role">
+          <PortalIcon size={19} />
+          {label}
         </span>
-        <h1>{copy[portal].title}</h1>
-        <p>{copy[portal].description}</p>
+        <h1>{title}</h1>
+        <p>{description}</p>
       </div>
       <label>
-        <span>{copy[portal].identifier}</span>
+        <span>{identifier}</span>
         <div className="input-wrap">
           <Mail size={18} />
           <input
             name="identifier"
+            autoCapitalize="none"
+            spellCheck={false}
             autoComplete="username"
             required
             placeholder={
               portal === "student"
-                ? "3124… hoặc ten@gmail.com"
+                ? "Mã số sinh viên hoặc email"
                 : "ten@gmail.com"
             }
           />
         </div>
       </label>
-      <label>
-        <span>Mật khẩu</span>
+      <div className="login-password">
+        <div className="login-password-label">
+          <label htmlFor="login-password">Mật khẩu</label>
+          <Link href="/forgot-password">Quên mật khẩu?</Link>
+        </div>
         <div className="input-wrap">
           <LockKeyhole size={18} />
           <input
+            id="login-password"
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
@@ -106,15 +125,11 @@ export function LoginForm({ portal }: { portal: Portal }) {
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            aria-label="Hiện hoặc ẩn mật khẩu"
+            aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
-      </label>
-      <div className="form-row">
-        {/* <span>Đăng nhập bằng tài khoản của bạn</span> */}
-        <Link href="/forgot-password">Quên mật khẩu?</Link>
       </div>
       {error && (
         <p className="form-error" role="alert">
