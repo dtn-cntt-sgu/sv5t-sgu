@@ -40,6 +40,8 @@ cp .env.example .env.local
 npm run dev
 ```
 
+Trên Linux, `npm run dev` mặc định dùng Webpack và kiểm tra thay đổi tệp mỗi 1,2 giây để tránh lỗi `ENOSPC` khi hết lượt theo dõi inotify. Nếu máy còn đủ lượt theo dõi, bạn có thể chọn Turbopack bằng `npm run dev -- --turbopack`.
+
 Ứng dụng chạy tại `http://localhost:3000`. Kiểm tra toàn bộ trước khi push:
 
 ```bash

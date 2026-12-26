@@ -46,29 +46,45 @@
   font-size: 14px;
   min-height: 48px;
 }
-:is(.portal-student, .portal-manager) .portal-header {
+.portal .portal-header {
   min-height: 112px;
   height: auto;
   gap: 20px;
 }
-:is(.portal-student, .portal-manager) .portal-header h1 {
+.portal .portal-header h1 {
   font-size: 30px;
   line-height: 1.3;
 }
-:is(.portal-student, .portal-manager) .portal-header p {
+.portal .portal-header p {
   font-size: 12px;
 }
-:is(.portal-student, .portal-manager) .portal-user strong {
+.portal .portal-user strong {
   font-size: 15px;
 }
-:is(.portal-student, .portal-manager) .portal-user small {
+.portal .portal-user small {
   font-size: 13px;
 }
-:is(.portal-student, .portal-manager) .portal-avatar {
+.portal .portal-avatar {
   width: 44px;
   height: 44px;
   font-size: 14px;
   flex-shrink: 0;
+}
+/* Equal side columns keep the participation banner centered independently
+   of the page title, the account name and student-only controls. */
+@media (min-width: 1201px) {
+  :is(.portal-student, .portal-admin) .portal-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  :is(.portal-student, .portal-admin) .portal-user {
+    justify-self: end;
+  }
+}
+:is(.portal-student, .portal-admin) .portal-heading,
+:is(.portal-student, .portal-admin) .portal-user {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 :is(.portal-student, .portal-manager) .icon-button {
   width: 44px;
@@ -334,14 +350,14 @@
   :is(.portal-student, .portal-manager) .portal-sidebar {
     width: min(300px, 90vw);
   }
-  :is(.portal-student, .portal-manager) .portal-header {
+  .portal .portal-header {
     min-height: 90px;
     gap: 10px;
   }
-  :is(.portal-student, .portal-manager) .portal-header h1 {
+  .portal .portal-header h1 {
     font-size: 23px;
   }
-  :is(.portal-student, .portal-manager) .portal-header p {
+  .portal .portal-header p {
     font-size: 10px;
     letter-spacing: 0.6px;
   }
@@ -439,34 +455,9 @@
 .portal-admin .sidebar-bottom button {
   min-height: 48px;
 }
-.portal-admin .portal-header {
-  min-height: 112px;
-  height: auto;
-  gap: 20px;
-  border-color: #c4c8d3;
-  background: #d7d9e2;
-  box-shadow: 0 6px 20px rgba(54, 61, 86, 0.1);
-}
-.portal-admin .portal-header h1 {
-  font-size: 30px;
-  line-height: 1.3;
-}
-.portal-admin .portal-header p {
-  font-size: 12px;
-}
-.portal-admin .portal-user strong {
-  font-size: 15px;
-}
-.portal-admin .portal-user small {
-  font-size: 13px;
-}
-.portal-admin .portal-avatar,
 .portal-admin .icon-button {
   width: 44px;
   height: 44px;
-}
-.portal-admin .portal-avatar {
-  font-size: 14px;
 }
 .portal-admin .portal-content {
   max-width: 1680px;
@@ -512,15 +503,6 @@
     order: 2;
   }
 }
-.portal-role-admin .portal-header h1 {
-  color: #444662;
-}
-.portal-role-admin .portal-header .portal-avatar {
-  color: #555775;
-  background: #dedfeb;
-  box-shadow: 0 0 0 1px #c6c8d8;
-}
-
 .site-footer {
   width: calc(100% - 16px);
   margin: 8px;
@@ -1375,15 +1357,6 @@
 }
 .portal-role-president .portal-header .portal-avatar {
   border-color: #d5e2f5;
-}
-.portal-role-admin .portal-header {
-  color: #34364f;
-  background: #e7e7f0;
-  border-bottom-color: #d1d2df;
-}
-.portal-role-admin .portal-header p,
-.portal-role-admin .portal-user small {
-  color: #70728b;
 }
 
 /* Manager tables, filters and review controls. */

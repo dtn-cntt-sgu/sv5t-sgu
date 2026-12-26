@@ -101,7 +101,7 @@
   text-decoration: underline;
   cursor: pointer;
 }
-@media (min-width: 1201px) and (max-width: 1500px) {
+@media (min-width: 1201px) and (max-width: 1359px) {
   .content {
     flex-direction: column;
     gap: 8px;

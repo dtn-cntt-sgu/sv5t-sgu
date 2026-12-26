@@ -6,7 +6,6 @@ import { Fragment, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   Bell,
-  ChevronRight,
   History,
   HelpCircle,
   LogOut,
@@ -272,16 +271,14 @@ export function PortalShell({
                 <Menu size={22} />
               </button>
               <div className="portal-heading">
-                {portal === "admin" ? (
-                  <nav className="admin-breadcrumb" aria-label="Đường dẫn">
-                    <Link href="/admin">Quản trị</Link>
-                    <ChevronRight size={14} />
-                    <span>{title}</span>
-                  </nav>
-                ) : (
-                  <p>{subtitle ?? "HỘI SINH VIÊN - TRƯỜNG ĐẠI HỌC SÀI GÒN"}</p>
-                )}
-                {portal !== "admin" && <h1>{title}</h1>}
+                <p>
+                  {portal === "admin" ? (
+                    <Link href="/admin">CỔNG QUẢN TRỊ</Link>
+                  ) : (
+                    subtitle ?? "HỘI SINH VIÊN - TRƯỜNG ĐẠI HỌC SÀI GÒN"
+                  )}
+                </p>
+                <h1>{title}</h1>
               </div>
               <ParticipationBanner profile={profile.data} />
               <div className="portal-user">
