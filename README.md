@@ -2,6 +2,24 @@
 
 Website xét duyệt và quản lý danh hiệu **Sinh viên 5 Tốt**. Repository dùng một ứng dụng Next.js full-stack để dễ triển khai trên Vercel, Supabase cho Auth/Postgres/RLS và Cloudflare R2 private bucket cho minh chứng.
 
+## Architecture and UI application
+
+### Kiến trúc hệ thống
+
+![1798302973579](image/README/1798302973579.png)
+
+### Kiến trúc RAG
+
+![Sơ đồ minh họa quy trình truy xuất tài liệu và tạo câu trả lời của chatbot SV5T](image/README/1798300356748.png)
+
+### UI website
+
+![1798300191695](image/README/1798300191695.png)
+
+![1798300324232](image/README/1798300324232.png)
+
+![1798300295557](image/README/1798300295557.png)
+
 ## Trạng thái hiện tại
 
 Foundation đã có:
