@@ -18,7 +18,7 @@ Website xét duyệt và quản lý danh hiệu **Sinh viên 5 Tốt**. Reposito
 
 ![1798300324232](image/README/1798300324232.png)
 
-![1798300295557](image/README/1798300295557.png)
+![1798304131289](image/README/1798304131289.png)
 
 ## Trạng thái hiện tại
 
